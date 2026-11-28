@@ -23,6 +23,7 @@ class TestScoreCalculation(unittest.TestCase):
     def test_calculate_score_handles_no_questions(self):
         self.assertEqual(calculate_score([]), (0, 0))
 
+
 class TestPlayQuiz(unittest.TestCase):
     def test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question(self):
         answers = Mock(side_effect=[" b ", "X", "", "A", " b "])
@@ -38,4 +39,3 @@ class TestPlayQuiz(unittest.TestCase):
         self.assertIn("Correct!", displayed)
         self.assertIn("Not quite. The correct answer is C) dictionary.", displayed)
         self.assertIn("You scored 3 out of 5.", displayed)
-

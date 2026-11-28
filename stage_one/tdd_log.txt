@@ -75,3 +75,34 @@ tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_a
 tests/test_quiz.py::TestPlayQuiz::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
 
 ==================== 5 passed, 3 subtests passed in 0.03s =====================
+
+===== [REFACTOR] 1.3 (saját javítás): Üres sorok — 2026-11-28 19:26 =====
+--- unittest:
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question (tests.test_quiz.TestPlayQuiz.test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [ 20%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 40%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 60%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 80%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
+
+==================== 5 passed, 3 subtests passed in 0.03s =====================
+MEGJEGYZÉS: 6 -> 5 teszt, mert a parametrize 3 esete most 3 subTest két teszten belül; teszt nem veszett el.
