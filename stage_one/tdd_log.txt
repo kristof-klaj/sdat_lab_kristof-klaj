@@ -21,3 +21,27 @@ tests/test_quiz.py::test_calculate_score_handles_no_questions PASSED     [ 83%]
 tests/test_quiz.py::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
 
 ============================== 6 passed in 0.02s ==============================
+
+===== [REFACTOR] tests/__init__.py hozzáadva — 2026-11-28 18:38 =====
+--- unittest:
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.000s
+
+NO TESTS RAN
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one
+plugins: anyio-4.16.0
+collecting ... collected 6 items
+
+tests/test_quiz.py::test_correct_answer_ignores_case_and_surrounding_spaces[A-A] PASSED [ 16%]
+tests/test_quiz.py::test_empty_or_invalid_answer_is_incorrect[] PASSED   [ 33%]
+tests/test_quiz.py::test_empty_or_invalid_answer_is_incorrect[ ] PASSED  [ 50%]
+tests/test_quiz.py::test_calculate_score_returns_correct_and_total_counts PASSED [ 66%]
+tests/test_quiz.py::test_calculate_score_handles_no_questions PASSED     [ 83%]
+tests/test_quiz.py::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
+
+============================== 6 passed in 0.02s ==============================
