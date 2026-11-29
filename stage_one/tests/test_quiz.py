@@ -13,6 +13,9 @@ class TestAnswerValidation(unittest.TestCase):
                     f" {letter}",
                     f"{letter} ",
                     f" {letter} ",
+                    f"\t{letter}",
+                    f"{letter}\t",
+                    f"\t{letter}\t",
                 ):
                     with self.subTest(answer=answer, correct_answer=correct_answer):
                         self.assertTrue(is_correct_answer(answer, correct_answer))
@@ -26,8 +29,6 @@ class TestAnswerValidation(unittest.TestCase):
             "E",
             "e",
             " E ",
-            "a",
-            "a ",
             "1",
             "!",
             "@",
@@ -39,7 +40,23 @@ class TestAnswerValidation(unittest.TestCase):
                 self.assertFalse(is_correct_answer(answer, "B"))
 
     def test_other_valid_answer_is_incorrect(self):
-        for answer in ("A", "a", " A", "A ", " A ", "C", "c", " C", "C ", " C "):
+        for answer in (
+            "A",
+            "a",
+            " A",
+            "A ",
+            " A ",
+            "C",
+            "c",
+            " C",
+            "C ",
+            " C ",
+            "D",
+            "d",
+            " D",
+            "D ",
+            " D ",
+        ):
             with self.subTest(answer=answer):
                 self.assertFalse(is_correct_answer(answer, "B"))
 
