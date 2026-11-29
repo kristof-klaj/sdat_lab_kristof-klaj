@@ -6,12 +6,40 @@ from quiz import QUESTIONS, calculate_score, is_correct_answer, play_quiz
 
 class TestAnswerValidation(unittest.TestCase):
     def test_correct_answer_ignores_case_and_surrounding_spaces(self):
-        for answer, correct_answer in [("A", "A")]:
-            with self.subTest(answer=answer, correct_answer=correct_answer):
-                self.assertTrue(is_correct_answer(answer, correct_answer))
+        for correct_answer in "ABCD":
+            for letter in (correct_answer, correct_answer.lower()):
+                for answer in (
+                    letter,
+                    f" {letter}",
+                    f"{letter} ",
+                    f" {letter} ",
+                ):
+                    with self.subTest(answer=answer, correct_answer=correct_answer):
+                        self.assertTrue(is_correct_answer(answer, correct_answer))
 
     def test_empty_or_invalid_answer_is_incorrect(self):
-        for answer in ["", " "]:
+        for answer in (
+            "",
+            " ",
+            "\t",
+            "\n",
+            "E",
+            "e",
+            " E ",
+            "a",
+            "a ",
+            "1",
+            "!",
+            "@",
+            "B.",
+            "B)",
+            "AB",
+        ):
+            with self.subTest(answer=answer):
+                self.assertFalse(is_correct_answer(answer, "B"))
+
+    def test_other_valid_answer_is_incorrect(self):
+        for answer in ("A", "a", " A", "A ", " A ", "C", "c", " C", "C ", " C "):
             with self.subTest(answer=answer):
                 self.assertFalse(is_correct_answer(answer, "B"))
 
