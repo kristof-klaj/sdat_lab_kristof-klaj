@@ -11,7 +11,7 @@ if [[ ! -d "tests" ]]; then
 fi
 
 log_file="./tdd_log.txt"
-printf '\n===== %s — %s =====\n' "$*" "$(date '+%Y-%m-%d %H:%M')" >> "$log_file"
+printf '\n===== %s — %s =====\n' "$*" "$(date '+%Y-%m-%d %H:%M')" | tee -a "$log_file"
 
 printf '%s\n' '--- unittest:' | tee -a "$log_file"
 python -m unittest -v 2>&1 | tee -a "$log_file"

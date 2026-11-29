@@ -41,3 +41,24 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Stage 1 TESTS (Copilot): extend is_correct_answer cases” (659c6c5b8ed1d10eb688c1e6f4e8bc025395224e)
+
+---
+## 3. – 2026-11-29 – Eszköz: tdd.sh naplózó szkript
+
+**Prompt:**
+>Készíts a repó gyökerébe egy tdd.sh bash szkriptet. A stage mappából fogom futtatni így: ../tdd.sh "[RED] 2.2 leírás".
+>
+>Ha nincs argumentum, írja ki, hogyan kell használni, és lépjen ki.
+>Ellenőrizze, hogy az aktuális mappában van-e tests mappa. Ha nincs, írjon hibaüzenetet és lépjen ki.
+>A ./tdd_log.txt végére fűzzön egy üres sort, majd egy fejlécet: ===== <szöveg> — <ÉÉÉÉ-HH-NN ÓÓ:PP> =====.
+>Futtassa a python -m unittest -v-t, majd a python -m pytest -v tests-et. Mindkettő elé kerüljön egy --- unittest:, illetve --- pytest: címke. A kimenet (stdout és stderr) jelenjen meg a képernyőn, és kerüljön a naplóba is.
+>Akkor is fusson le mindkét futtató, ha a tesztek elbuknak (a RED fázisban ez a cél).
+>Git parancsot ne futtass, és más fájlhoz ne nyúlj.
+
+**Copilot válasza:**
+>Létrehoztam a tdd.sh szkriptet a projekt gyökerében. Ellenőrzi a tests mappát, fejlécet és címkézett futási kimeneteket fűz a ./tdd_log.txt-hez, és az első futás sikertelensége esetén is elindítja a másodikat.
+>
+>A Bash-szintaxis ellenőrzése sikeres volt. Nem futtattam a teszteket, így a naplófájlt nem módosítottam.
+
+**Commit:** 
+„Tooling (Copilot): add tdd.sh test logging script” (8911d03b595d9d6257b97e07a7ef1c2cbd335b93)
