@@ -62,3 +62,34 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Tooling (Copilot): add tdd.sh test logging script” (8911d03b595d9d6257b97e07a7ef1c2cbd335b93)
+
+---
+## 4. – 2026-11-29 – Stage 1 / 2.2: TestQuestionData hozzáadása
+
+**Prompt:**
+>A stage_one/tests/test_quiz.py-ban hozz létre egy új TestQuestionData osztályt (unittest.TestCase), amely a QUESTIONS adatait ellenőrzi:
+>
+>legalább 5 kérdés van;
+>minden kérdés szövege nem üres és nem csak whitespace;
+>minden kérdésnek pontosan az "A", "B", "C", "D" kulcsú opciói vannak;
+>minden opció szövege nem üres;
+>a correct_answer az "A", "B", "C", "D" egyike (nagybetűvel);
+>nincs két egyforma kérdés, és egy kérdésen belül nincs két egyforma opció.
+>Kérdésenként subTest-et használj. Csak ezt az új osztályt írd meg, a quiz.py-hoz és más fájlhoz ne nyúlj, git parancsot ne futtass. A válaszod végén sorold fel, milyen teszteket írtál. Ha van még valamilyen javaslatod a QUIZ_PROJECT.md alapján, mondd.
+
+**Copilot válasza:**
+>A test_quiz.py fájlban létrehoztam a TestQuestionData osztályt. Az új osztály mind a 7 tesztje sikeres.
+>
+>Írt tesztek:
+>
+>Legalább öt kérdés van.
+>A kérdésszöveg nem üres és nem csak whitespace.
+>Az opciók kulcsai pontosan A, B, C, D.
+>Minden opció szövege nem üres.
+>A correct_answer nagybetűs A–D címke.
+>Nincsenek ismétlődő kérdésszövegek.
+>Egy kérdésen belül nincsenek ismétlődő opciószövegek.
+>Javaslat a QUIZ_PROJECT.md alapján: a tesztek szerkezetileg ellenőrzik a correct_answer címkét, de azt nem, hogy a megjelölt opció tartalmilag valóban helyes-e, illetve hogy csak egy opció helyes. Ezt külön, elvárt válaszokat rögzítő teszttel lehetne ellenőrizni.
+
+**Commit:** 
+„Stage 1 TESTS (Copilot): add question data tests” (73d3d5195ff000f49ef7881ffebaa519da278491)

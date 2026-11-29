@@ -77,18 +77,18 @@ class TestQuestionData(unittest.TestCase):
             with self.subTest(question_index=index):
                 self.assertEqual(set(question["options"]), {"A", "B", "C", "D"})
 
-    def test_option_text_is_nonempty(self):
+    def test_option_text_is_nonempty_and_not_only_whitespace(self):
         for index, question in enumerate(QUESTIONS):
             with self.subTest(question_index=index):
                 for label, text in question["options"].items():
                     with self.subTest(option=label):
                         self.assertIsInstance(text, str)
-                        self.assertNotEqual(text, "")
+                        self.assertTrue(text.strip())
 
-    def test_correct_answer_is_an_uppercase_a_to_d_label(self):
+    def test_correct_answer_is_the_key_of_an_option(self):
         for index, question in enumerate(QUESTIONS):
             with self.subTest(question_index=index):
-                self.assertIn(question["correct_answer"], {"A", "B", "C", "D"})
+                self.assertIn(question["correct_answer"], question["options"])
 
     def test_question_texts_are_unique(self):
         question_texts = [question["question"] for question in QUESTIONS]
