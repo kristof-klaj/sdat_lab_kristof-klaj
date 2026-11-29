@@ -61,6 +61,48 @@ class TestAnswerValidation(unittest.TestCase):
                 self.assertFalse(is_correct_answer(answer, "B"))
 
 
+class TestQuestionData(unittest.TestCase):
+    def test_questions_include_at_least_five_items(self):
+        self.assertGreaterEqual(len(QUESTIONS), 5)
+
+    def test_question_text_is_nonempty_and_not_only_whitespace(self):
+        for index, question in enumerate(QUESTIONS):
+            with self.subTest(question_index=index):
+                text = question["question"]
+                self.assertIsInstance(text, str)
+                self.assertTrue(text.strip())
+
+    def test_each_question_has_exactly_the_a_to_d_options(self):
+        for index, question in enumerate(QUESTIONS):
+            with self.subTest(question_index=index):
+                self.assertEqual(set(question["options"]), {"A", "B", "C", "D"})
+
+    def test_option_text_is_nonempty(self):
+        for index, question in enumerate(QUESTIONS):
+            with self.subTest(question_index=index):
+                for label, text in question["options"].items():
+                    with self.subTest(option=label):
+                        self.assertIsInstance(text, str)
+                        self.assertNotEqual(text, "")
+
+    def test_correct_answer_is_an_uppercase_a_to_d_label(self):
+        for index, question in enumerate(QUESTIONS):
+            with self.subTest(question_index=index):
+                self.assertIn(question["correct_answer"], {"A", "B", "C", "D"})
+
+    def test_question_texts_are_unique(self):
+        question_texts = [question["question"] for question in QUESTIONS]
+        for index, text in enumerate(question_texts):
+            with self.subTest(question_index=index):
+                self.assertEqual(question_texts.count(text), 1)
+
+    def test_option_texts_are_unique_within_each_question(self):
+        for index, question in enumerate(QUESTIONS):
+            with self.subTest(question_index=index):
+                option_texts = list(question["options"].values())
+                self.assertEqual(len(option_texts), len(set(option_texts)))
+
+
 class TestScoreCalculation(unittest.TestCase):
     def test_calculate_score_returns_correct_and_total_counts(self):
         self.assertEqual(calculate_score([True, False, True, False, True]), (3, 5))

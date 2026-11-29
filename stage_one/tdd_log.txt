@@ -172,3 +172,56 @@ tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_a
 tests/test_quiz.py::TestPlayQuiz::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
 
 ==================== 6 passed, 84 subtests passed in 0.06s ====================
+
+===== [TESZTBŐVÍTÉS – karakterizációs] 2.2 TestQuestionData (Copilot változat) — 2026-11-29 17:04 =====
+--- unittest:
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question (tests.test_quiz.TestPlayQuiz.test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question) ... ok
+test_correct_answer_is_an_uppercase_a_to_d_label (tests.test_quiz.TestQuestionData.test_correct_answer_is_an_uppercase_a_to_d_label) ... ok
+test_each_question_has_exactly_the_a_to_d_options (tests.test_quiz.TestQuestionData.test_each_question_has_exactly_the_a_to_d_options) ... ok
+test_option_text_is_nonempty (tests.test_quiz.TestQuestionData.test_option_text_is_nonempty) ... ok
+test_option_texts_are_unique_within_each_question (tests.test_quiz.TestQuestionData.test_option_texts_are_unique_within_each_question) ... ok
+test_question_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_question_text_is_nonempty_and_not_only_whitespace) ... ok
+test_question_texts_are_unique (tests.test_quiz.TestQuestionData.test_question_texts_are_unique) ... ok
+test_questions_include_at_least_five_items (tests.test_quiz.TestQuestionData.test_questions_include_at_least_five_items) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one
+plugins: anyio-4.16.0
+collecting ... collected 13 items
+
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [  7%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 15%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 23%]
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_an_uppercase_a_to_d_label 
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_an_uppercase_a_to_d_label PASSED [ 30%]
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options 
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options PASSED [ 38%]
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty 
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty PASSED [ 46%]
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question 
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question PASSED [ 53%]
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace PASSED [ 61%]
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique 
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique PASSED [ 69%]
+tests/test_quiz.py::TestQuestionData::test_questions_include_at_least_five_items PASSED [ 76%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 84%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 92%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question PASSED [100%]
+
+=================== 13 passed, 134 subtests passed in 0.04s ===================
