@@ -112,17 +112,117 @@ class TestScoreCalculation(unittest.TestCase):
 
 
 class TestPlayQuiz(unittest.TestCase):
-    def test_play_quiz_shows_choices_gives_feedback_and_asks_once_per_question(self):
-        answers = Mock(side_effect=[" b ", "X", "", "A", " b "])
-        output = []
+    def _play_quiz_with_answers(self, answer_values):
+        events = []
+        answer_iterator = iter(answer_values)
 
-        result = play_quiz(input_fn=answers, output_fn=output.append)
+        def provide_answer(prompt):
+            events.append(("input", prompt))
+            return next(answer_iterator)
+
+        answers = Mock(side_effect=provide_answer)
+        result = play_quiz(
+            input_fn=answers,
+            output_fn=lambda text: events.append(("output", text)),
+        )
+        return result, events, answers
+
+    def test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
+        answer_values = [" b ", "X", "", "A", " b "]
+        correct_results = [True, False, False, True, True]
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+
+        expected_events = [("output", "Welcome to the quiz!")]
+        for number, (question, is_correct) in enumerate(
+            zip(QUESTIONS, correct_results), start=1
+        ):
+            expected_events.append(
+                ("output", f"\nQuestion {number}: {question['question']}")
+            )
+            expected_events.extend(
+                ("output", f"{label}) {choice}")
+                for label, choice in question["options"].items()
+            )
+            expected_events.append(("input", "Your answer: "))
+            if is_correct:
+                expected_events.append(("output", "Correct!"))
+            else:
+                label = question["correct_answer"]
+                choice = question["options"][label]
+                expected_events.append(
+                    ("output", f"Not quite. The correct answer is {label}) {choice}.")
+                )
+        expected_events.append(("output", "\nYou scored 3 out of 5."))
 
         self.assertEqual(result, (3, 5))
+        self.assertEqual(events, expected_events)
         self.assertEqual(answers.call_count, len(QUESTIONS))
-        displayed = "\n".join(output)
-        self.assertIn("A) func", displayed)
-        self.assertIn("B) def", displayed)
-        self.assertIn("Correct!", displayed)
-        self.assertIn("Not quite. The correct answer is C) dictionary.", displayed)
-        self.assertIn("You scored 3 out of 5.", displayed)
+        self.assertEqual(
+            [call.args[0] for call in answers.call_args_list],
+            ["Your answer: "] * len(QUESTIONS),
+        )
+        self.assertEqual(
+            sum(event == ("output", "Welcome to the quiz!") for event in events), 1
+        )
+        self.assertEqual(
+            [event[1] for event in events if event[0] == "output" and event[1].startswith("\nQuestion ")],
+            [
+                f"\nQuestion {number}: {question['question']}"
+                for number, question in enumerate(QUESTIONS, start=1)
+            ],
+        )
+        self.assertEqual(events[-1], ("output", "\nYou scored 3 out of 5."))
+
+    def test_play_quiz_with_all_correct_answers_shows_full_score(self):
+        answer_values = [question["correct_answer"] for question in QUESTIONS]
+
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+
+        self.assertEqual(result, (len(QUESTIONS), len(QUESTIONS)))
+        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(
+            [text for kind, text in events if kind == "output"].count("Correct!"),
+            len(QUESTIONS),
+        )
+        self.assertFalse(
+            any(
+                kind == "output" and text.startswith("Not quite.")
+                for kind, text in events
+            )
+        )
+        self.assertEqual(
+            events[-1],
+            ("output", f"\nYou scored {len(QUESTIONS)} out of {len(QUESTIONS)}."),
+        )
+
+    def test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice(self):
+        answer_values = [
+            next(label for label in "ABCD" if label != question["correct_answer"])
+            for question in QUESTIONS
+        ]
+
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+
+        self.assertEqual(result, (0, len(QUESTIONS)))
+        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(
+            [
+                text
+                for kind, text in events
+                if kind == "output" and text.startswith("Not quite.")
+            ],
+            [
+                (
+                    f"Not quite. The correct answer is "
+                    f"{question['correct_answer']}) "
+                    f"{question['options'][question['correct_answer']]}.")
+                for question in QUESTIONS
+            ],
+        )
+        self.assertFalse(
+            any(
+                kind == "output" and text == "Correct!"
+                for kind, text in events
+            )
+        )
+        self.assertEqual(events[-1], ("output", f"\nYou scored 0 out of {len(QUESTIONS)}."))
