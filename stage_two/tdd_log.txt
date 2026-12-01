@@ -1,0 +1,59 @@
+
+===== [KIINDULÁS] Stage 2: a Stage 1 kódja és tesztjei átmásolva — 2026-12-01 21:51 =====
+--- unittest:
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer) ... ok
+test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking (tests.test_quiz.TestPlayQuiz.test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking) ... ok
+test_play_quiz_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_correct_answers_shows_full_score) ... ok
+test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice) ... ok
+test_correct_answer_is_the_key_of_an_option (tests.test_quiz.TestQuestionData.test_correct_answer_is_the_key_of_an_option) ... ok
+test_each_question_has_exactly_the_a_to_d_options (tests.test_quiz.TestQuestionData.test_each_question_has_exactly_the_a_to_d_options) ... ok
+test_option_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_option_text_is_nonempty_and_not_only_whitespace) ... ok
+test_option_texts_are_unique_within_each_question (tests.test_quiz.TestQuestionData.test_option_texts_are_unique_within_each_question) ... ok
+test_question_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_question_text_is_nonempty_and_not_only_whitespace) ... ok
+test_question_texts_are_unique (tests.test_quiz.TestQuestionData.test_question_texts_are_unique) ... ok
+test_questions_include_at_least_five_items (tests.test_quiz.TestQuestionData.test_questions_include_at_least_five_items) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_two
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [  6%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 12%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 18%]
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option 
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option PASSED [ 25%]
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options 
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options PASSED [ 31%]
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace PASSED [ 37%]
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question 
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question PASSED [ 43%]
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace PASSED [ 50%]
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique 
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique PASSED [ 56%]
+tests/test_quiz.py::TestQuestionData::test_questions_include_at_least_five_items PASSED [ 62%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 68%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 75%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer PASSED [ 81%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking PASSED [ 87%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_correct_answers_shows_full_score PASSED [ 93%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice PASSED [100%]
+
+=================== 16 passed, 134 subtests passed in 0.05s ===================
