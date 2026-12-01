@@ -149,9 +149,26 @@ class TestPlayQuiz(unittest.TestCase):
             else:
                 label = question["correct_answer"]
                 choice = question["options"][label]
-                expected_events.append(
-                    ("output", f"Not quite. The correct answer is {label}) {choice}.")
-                )
+                if answer_values[number - 1].strip().upper() not in {
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                }:
+                    expected_events.append(
+                        (
+                            "output",
+                            f"Invalid character. The correct answer is "
+                            f"{label}) {choice}.",
+                        )
+                    )
+                else:
+                    expected_events.append(
+                        (
+                            "output",
+                            f"Not quite. The correct answer is {label}) {choice}.",
+                        )
+                    )
         expected_events.append(("output", "\nYou scored 3 out of 5."))
 
         self.assertEqual(result, (3, 5))
@@ -172,6 +189,40 @@ class TestPlayQuiz(unittest.TestCase):
             ],
         )
         self.assertEqual(events[-1], ("output", "\nYou scored 3 out of 5."))
+
+    def test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking(self):
+        answer_values = ("", " \t ", "E", "1", "AB")
+
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+
+        self.assertEqual(result, (0, len(QUESTIONS)))
+        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(
+            [call.args[0] for call in answers.call_args_list],
+            ["Your answer: "] * len(QUESTIONS),
+        )
+        self.assertEqual(
+            [
+                text
+                for kind, text in events
+                if kind == "output" and text.startswith("Invalid character.")
+            ],
+            [
+                (
+                    f"Invalid character. The correct answer is "
+                    f"{question['correct_answer']}) "
+                    f"{question['options'][question['correct_answer']]}.")
+                for question in QUESTIONS
+            ],
+        )
+        self.assertFalse(
+            any(
+                kind == "output"
+                and (text == "Correct!" or text.startswith("Not quite."))
+                for kind, text in events
+            )
+        )
+        self.assertEqual(events[-1], ("output", f"\nYou scored 0 out of {len(QUESTIONS)}."))
 
     def test_play_quiz_with_all_correct_answers_shows_full_score(self):
         answer_values = [question["correct_answer"] for question in QUESTIONS]

@@ -119,3 +119,24 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Stage 1 TESTS (Copilot): extend play_quiz flow tests” (d2d4f6010be1ff877e9a1fa5a594d95d6f884018)
+
+---
+## 6. – 2026-11-30 – Stage 1 / [RED] 3.1 érvénytelen válaszra külön üzenet
+
+**Prompt:**
+>Új követelmény a Stage 1 játékhoz: ha a játékos válasza érvénytelen (üres, csak whitespace, vagy kisbetűsítés és whitespace-levágás után nem A, B, C vagy D), a játék ezt írja ki: "Invalid character. The correct answer is [helyes betű]) [helyes válasz]." Ez továbbra is helytelen válasznak számít, és a kérdést nem kérdezi újra. Érvényes, de rossz betűnél maradjon a mostani `Not quite. …` üzenet.
+>Ez TDD RED lépés, tehát csak a stage_one/tests/test_quiz.py-t módosítsd, a quiz.py-hoz ne nyúlj. A TestPlayQuiz-ban:
+>- frissítsd a meglévő tesztek elvárásait, ahol >érvénytelen válasz szerepel;
+>- írj egy új tesztet, amely érvénytelen válaszokra (üres, whitespace, nem A–D betű, szám, több karakter) ellenőrzi az új üzenetet, a helyes válasz megjelenítését, és hogy a válasz helytelennek számít.
+>A tesztek most bukjanak el, mert az implementáció még nincs meg. Git parancsot ne futtass. A válaszod végén sorold fel, mit változtattál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>A RED lépés elkészült: kizárólag a test_quiz.py módosult.
+>
+>Frissítettem a meglévő teszt elvárásait az érvénytelen válaszokra.
+>Hozzáadtam egy tesztet üres, whitespace, nem A–D betű, szám és több karakteres válaszra. Ellenőrzi az új üzenetet, a helyes válasz megjelenítését, a hibás pontozást és az újrakérdezés hiányát.
+>A python -m unittest tests.test_quiz futtatásakor 2 teszt bukik el, ahogy az implementáció hiányában vártuk. A quiz.py-hoz nem nyúltam, git parancsot nem futtattam.
+>Javaslat: a későbbi implementációban a normalizált választ előbb ellenőrizd az A–D készlet ellen, de a hibás választ továbbra is egyetlen próbálkozásnak és helytelennek számítsd.
+
+**Commit:** 
+„Stage 1 RED (Copilot): invalid answer gets its own message”
