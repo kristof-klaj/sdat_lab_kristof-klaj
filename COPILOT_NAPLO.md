@@ -93,3 +93,29 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Stage 1 TESTS (Copilot): add question data tests” (73d3d5195ff000f49ef7881ffebaa519da278491)
+
+---
+## 5. – 2026-11-30 – Stage 1 / 2.3: TestPlayQuiz bővítése
+
+**Prompt:**
+>Nézd meg a test_quiz.py-t azon belül a TestPlayQuiz class-t. A továbbiakban csak ehhez nyúlj hozzá és git parancsot ne futtass. A QUIZ_PROJECT.md stage 1 követelményei szerint vizsgáld meg, hogy milyen szempontokból tesznek eleget ezek a tesztesetek, és milyen bővítések kellenek még. Kapásból látom azt, hogy jelenleg nincs tesztelve az, hogy minden kérdés csak egyszer jelenik meg, tehát nincs ismétlődés. Az első kérdésénél nincs tesztelve, hogy az üdvözlő felirat szerepel, és csakis ott szerepel. Nincs tesztelve, hogy először csak a kérdés és a négy opciója jelenjen meg, és csak válasz után az arra való reakció, és azután közvetlenül a következő kérdés. Nincs tesztelve, hogy minden egyes kérdésnél jelenjen meg a kérdés szövege és mind a négy opció. A kérdések sorszáma hiányzik-e vagy helyes-e ("Question 1:"). Nincs tesztelve, hogy a pontszám csakis a legutolsó kérdés után jelenhet meg. Nincs tesztelve, hogy pontosan ugyanabban a sorrendben vannak-e a kérdések. Nincs tesztelve, hogy rossz válasz esetén minden egyes kérdésnél a hozzá tartozó helyes válasz jelenjen meg. Nincs tesztelve mi történik, ha minden válasz jó, és az se ha minden válasz rossz.
+>Írd meg a teszteket, és a válaszod végén sorold fel, milyen teszteket írtál.
+>Ha van még valamilyen javaslatod a QUIZ_PROJECT.md alapján, mondd. Csak sorold fel, még ne írd bele.
+
+**Copilot válasza:**
+>A test_quiz.py TestPlayQuiz osztályát bővítettem; máshoz nem nyúltam. A tesztek most a kérdések sorrendjét és egyszeri megjelenését, az üdvözlést, a sorszámozást, a kérdés–opciók–válasz–visszajelzés sorrendet, valamint a végső pontszám időzítését és a mind helyes/mind helytelen esetet is ellenőrzik. Helytelen válasznál minden kérdéshez külön ellenőrzik a helyes opciót.
+>
+>Ellenőrzés: a teljes stage 1 unittest-csomag sikeres, 15 teszt futott le.
+>
+>További javaslatok a specifikáció alapján:
+>
+>Érdemes lehet egy terminális indítási füsttesztet írni, mert a jelenlegi interakciós tesztek a play_quiz függvényt vizsgálják, nem a quiz.py közvetlen futtatását.
+>A helyes válaszok tartalmi helyességét automatizáltan csak rögzített, ellenőrzött elvárt válaszokkal lehetne ellenőrizni; a jelenlegi adatteszt azt vizsgálja, hogy a megadott válaszcímke létezik.
+>Megírt tesztek:
+>
+>test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer
+>test_play_quiz_with_all_correct_answers_shows_full_score
+>test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice
+
+**Commit:** 
+„Stage 1 TESTS (Copilot): extend play_quiz flow tests” (d2d4f6010be1ff877e9a1fa5a594d95d6f884018)

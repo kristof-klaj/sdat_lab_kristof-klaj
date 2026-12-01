@@ -335,3 +335,271 @@ tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_correct_answers_shows_
 tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice PASSED [100%]
 
 =================== 15 passed, 134 subtests passed in 0.08s ===================
+
+===== [MUTÁCIÓS ELLENŐRZÉS] 2.3 sorszámozás 0-tól (elvárt: FAIL) — 2026-11-30 21:51 =====
+--- unittest:
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer) ... FAIL
+test_play_quiz_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_correct_answers_shows_full_score) ... ok
+test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice) ... ok
+test_correct_answer_is_the_key_of_an_option (tests.test_quiz.TestQuestionData.test_correct_answer_is_the_key_of_an_option) ... ok
+test_each_question_has_exactly_the_a_to_d_options (tests.test_quiz.TestQuestionData.test_each_question_has_exactly_the_a_to_d_options) ... ok
+test_option_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_option_text_is_nonempty_and_not_only_whitespace) ... ok
+test_option_texts_are_unique_within_each_question (tests.test_quiz.TestQuestionData.test_option_texts_are_unique_within_each_question) ... ok
+test_question_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_question_text_is_nonempty_and_not_only_whitespace) ... ok
+test_question_texts_are_unique (tests.test_quiz.TestQuestionData.test_question_texts_are_unique) ... ok
+test_questions_include_at_least_five_items (tests.test_quiz.TestQuestionData.test_questions_include_at_least_five_items) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+
+======================================================================
+FAIL: test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one\tests\test_quiz.py", line 158, in test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer
+    self.assertEqual(events, expected_events)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('ou[50 chars]tion 0: Which Python keyword defines a functio[1146 chars]5.')] != [('ou[50 chars]tion 1: Which Python keyword defines a functio[1146 chars]5.')]
+
+First differing element 1:
+('output', '\nQuestion 0: Which Python keyword defines a function?')
+('output', '\nQuestion 1: Which Python keyword defines a function?')
+
+Diff is 1987 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.004s
+
+FAILED (failures=1)
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [  6%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 13%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 20%]
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option 
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option PASSED [ 26%]
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options 
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options PASSED [ 33%]
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace PASSED [ 40%]
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question 
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question PASSED [ 46%]
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace PASSED [ 53%]
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique 
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique PASSED [ 60%]
+tests/test_quiz.py::TestQuestionData::test_questions_include_at_least_five_items PASSED [ 66%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 73%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 80%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer FAILED [ 86%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_correct_answers_shows_full_score PASSED [ 93%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice PASSED [100%]
+
+================================== FAILURES ===================================
+_ TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer _
+
+self = <tests.test_quiz.TestPlayQuiz testMethod=test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer>
+
+    def test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
+        answer_values = [" b ", "X", "", "A", " b "]
+        correct_results = [True, False, False, True, True]
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+    
+        expected_events = [("output", "Welcome to the quiz!")]
+        for number, (question, is_correct) in enumerate(
+            zip(QUESTIONS, correct_results), start=1
+        ):
+            expected_events.append(
+                ("output", f"\nQuestion {number}: {question['question']}")
+            )
+            expected_events.extend(
+                ("output", f"{label}) {choice}")
+                for label, choice in question["options"].items()
+            )
+            expected_events.append(("input", "Your answer: "))
+            if is_correct:
+                expected_events.append(("output", "Correct!"))
+            else:
+                label = question["correct_answer"]
+                choice = question["options"][label]
+                expected_events.append(
+                    ("output", f"Not quite. The correct answer is {label}) {choice}.")
+                )
+        expected_events.append(("output", "\nYou scored 3 out of 5."))
+    
+        self.assertEqual(result, (3, 5))
+>       self.assertEqual(events, expected_events)
+E       AssertionError: Lists differ: [('ou[50 chars]tion 0: Which Python keyword defines a functio[1146 chars]5.')] != [('ou[50 chars]tion 1: Which Python keyword defines a functio[1146 chars]5.')]
+E       
+E       First differing element 1:
+E       ('output', '\nQuestion 0: Which Python keyword defines a function?')
+E       ('output', '\nQuestion 1: Which Python keyword defines a function?')
+E       
+E       Diff is 1987 characters long. Set self.maxDiff to None to see it.
+
+tests\test_quiz.py:158: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_quiz.py::TestPlayQuiz::test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer
+============== 1 failed, 14 passed, 134 subtests passed in 0.16s ==============
+
+===== [MUTÁCIÓS ELLENŐRZÉS] 2.3 "Correct!" szöveg elrontva (elvárt: FAIL) — 2026-12-01 18:36 =====
+--- unittest:
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer) ... FAIL
+test_play_quiz_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_correct_answers_shows_full_score) ... FAIL
+test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice) ... ok
+test_correct_answer_is_the_key_of_an_option (tests.test_quiz.TestQuestionData.test_correct_answer_is_the_key_of_an_option) ... ok
+test_each_question_has_exactly_the_a_to_d_options (tests.test_quiz.TestQuestionData.test_each_question_has_exactly_the_a_to_d_options) ... ok
+test_option_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_option_text_is_nonempty_and_not_only_whitespace) ... ok
+test_option_texts_are_unique_within_each_question (tests.test_quiz.TestQuestionData.test_option_texts_are_unique_within_each_question) ... ok
+test_question_text_is_nonempty_and_not_only_whitespace (tests.test_quiz.TestQuestionData.test_question_text_is_nonempty_and_not_only_whitespace) ... ok
+test_question_texts_are_unique (tests.test_quiz.TestQuestionData.test_question_texts_are_unique) ... ok
+test_questions_include_at_least_five_items (tests.test_quiz.TestQuestionData.test_questions_include_at_least_five_items) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+
+======================================================================
+FAIL: test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one\tests\test_quiz.py", line 158, in test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer
+    self.assertEqual(events, expected_events)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('ou[238 chars]'Corr123ect!'), ('output', '\nQuestion 2: Whic[967 chars]5.')] != [('ou[238 chars]'Correct!'), ('output', '\nQuestion 2: Which d[958 chars]5.')]
+
+First differing element 7:
+('output', 'Corr123ect!')
+('output', 'Correct!')
+
+Diff is 1533 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_play_quiz_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayQuiz.test_play_quiz_with_all_correct_answers_shows_full_score)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one\tests\test_quiz.py", line 183, in test_play_quiz_with_all_correct_answers_shows_full_score
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        [text for kind, text in events if kind == "output"].count("Correct!"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        len(QUESTIONS),
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 0 != 5
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.002s
+
+FAILED (failures=2)
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_one
+plugins: anyio-4.16.0
+collecting ... collected 15 items
+
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [  6%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 13%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 20%]
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option 
+tests/test_quiz.py::TestQuestionData::test_correct_answer_is_the_key_of_an_option PASSED [ 26%]
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options 
+tests/test_quiz.py::TestQuestionData::test_each_question_has_exactly_the_a_to_d_options PASSED [ 33%]
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_option_text_is_nonempty_and_not_only_whitespace PASSED [ 40%]
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question 
+tests/test_quiz.py::TestQuestionData::test_option_texts_are_unique_within_each_question PASSED [ 46%]
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace 
+tests/test_quiz.py::TestQuestionData::test_question_text_is_nonempty_and_not_only_whitespace PASSED [ 53%]
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique 
+tests/test_quiz.py::TestQuestionData::test_question_texts_are_unique PASSED [ 60%]
+tests/test_quiz.py::TestQuestionData::test_questions_include_at_least_five_items PASSED [ 66%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 73%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 80%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer FAILED [ 86%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_correct_answers_shows_full_score FAILED [ 93%]
+tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice PASSED [100%]
+
+================================== FAILURES ===================================
+_ TestPlayQuiz.test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer _
+
+self = <tests.test_quiz.TestPlayQuiz testMethod=test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer>
+
+    def test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
+        answer_values = [" b ", "X", "", "A", " b "]
+        correct_results = [True, False, False, True, True]
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+    
+        expected_events = [("output", "Welcome to the quiz!")]
+        for number, (question, is_correct) in enumerate(
+            zip(QUESTIONS, correct_results), start=1
+        ):
+            expected_events.append(
+                ("output", f"\nQuestion {number}: {question['question']}")
+            )
+            expected_events.extend(
+                ("output", f"{label}) {choice}")
+                for label, choice in question["options"].items()
+            )
+            expected_events.append(("input", "Your answer: "))
+            if is_correct:
+                expected_events.append(("output", "Correct!"))
+            else:
+                label = question["correct_answer"]
+                choice = question["options"][label]
+                expected_events.append(
+                    ("output", f"Not quite. The correct answer is {label}) {choice}.")
+                )
+        expected_events.append(("output", "\nYou scored 3 out of 5."))
+    
+        self.assertEqual(result, (3, 5))
+>       self.assertEqual(events, expected_events)
+E       AssertionError: Lists differ: [('ou[238 chars]'Corr123ect!'), ('output', '\nQuestion 2: Whic[967 chars]5.')] != [('ou[238 chars]'Correct!'), ('output', '\nQuestion 2: Which d[958 chars]5.')]
+E       
+E       First differing element 7:
+E       ('output', 'Corr123ect!')
+E       ('output', 'Correct!')
+E       
+E       Diff is 1533 characters long. Set self.maxDiff to None to see it.
+
+tests\test_quiz.py:158: AssertionError
+____ TestPlayQuiz.test_play_quiz_with_all_correct_answers_shows_full_score ____
+
+self = <tests.test_quiz.TestPlayQuiz testMethod=test_play_quiz_with_all_correct_answers_shows_full_score>
+
+    def test_play_quiz_with_all_correct_answers_shows_full_score(self):
+        answer_values = [question["correct_answer"] for question in QUESTIONS]
+    
+        result, events, answers = self._play_quiz_with_answers(answer_values)
+    
+        self.assertEqual(result, (len(QUESTIONS), len(QUESTIONS)))
+        self.assertEqual(answers.call_count, len(QUESTIONS))
+>       self.assertEqual(
+            [text for kind, text in events if kind == "output"].count("Correct!"),
+            len(QUESTIONS),
+        )
+E       AssertionError: 0 != 5
+
+tests\test_quiz.py:183: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_quiz.py::TestPlayQuiz::test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer
+FAILED tests/test_quiz.py::TestPlayQuiz::test_play_quiz_with_all_correct_answers_shows_full_score
+============== 2 failed, 13 passed, 134 subtests passed in 0.11s ==============
