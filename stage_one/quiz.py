@@ -101,7 +101,7 @@ def play_quiz(
         answer = input_fn("Your answer: ")
         normalized_answer = _normalize_answer(answer)
         valid_answer = normalized_answer in {"A", "B", "C", "D"}
-        correct = normalized_answer == question["correct_answer"]
+        correct = is_correct_answer(answer, question["correct_answer"])
         results.append(correct)
 
         if correct:
