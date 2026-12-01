@@ -121,7 +121,7 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 „Stage 1 TESTS (Copilot): extend play_quiz flow tests” (d2d4f6010be1ff877e9a1fa5a594d95d6f884018)
 
 ---
-## 6. – 2026-11-30 – Stage 1 / [RED] 3.1 érvénytelen válaszra külön üzenet
+## 6. – 2026-12-01 – Stage 1 / [RED] 3.1 érvénytelen válaszra külön üzenet
 
 **Prompt:**
 >Új követelmény a Stage 1 játékhoz: ha a játékos válasza érvénytelen (üres, csak whitespace, vagy kisbetűsítés és whitespace-levágás után nem A, B, C vagy D), a játék ezt írja ki: "Invalid character. The correct answer is [helyes betű]) [helyes válasz]." Ez továbbra is helytelen válasznak számít, és a kérdést nem kérdezi újra. Érvényes, de rossz betűnél maradjon a mostani `Not quite. …` üzenet.
@@ -140,3 +140,18 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Stage 1 RED (Copilot): invalid answer gets its own message”
+
+---
+## 7. – 2026-12-01 – Stage 1 / [GREEN] 3.1 érvénytelen válaszra külön üzenet
+
+**Prompt:**
+>Most jön a TDD GREEN lépés: a "stage_one/quiz.py"-ban valósítsd meg az új követelményt úgy, hogy a "test_quiz.py" minden tesztje átmenjen. Ha a játékos válasza whitespace-levágás és nagybetűsítés után nem "A", "B", "C" vagy "D", a "play_quiz" ezt írja ki: `Invalid character. The correct answer is [helyes betű]) [helyes válasz]." Ez helytelen válasznak számít, és a kérdést nem kérdezi újra. Érvényes, de rossz betűnél maradjon a "Not quite. …" üzenet.
+>A legkisebb változtatással oldd meg, ami a tesztekhez kell. A teszteket ne módosítsd, és git parancsot ne futtass. A válaszod végén sorold fel, mit változtattál.
+
+**Copilot válasza:**
+>A GREEN lépés elkészült: a quiz.py-ban az A–D-n kívüli, whitespace-levágás és nagybetűsítés utáni válaszok most az Invalid character. … üzenetet kapják. Helytelennek számítanak, és nem kérdezi újra őket; az érvényes, de rossz betűnél marad a Not quite. … üzenet.
+>
+>A teszteket nem módosítottam. Mind a 16 teszt sikeres (python -m unittest tests.test_quiz). Git parancsot nem futtattam.
+
+**Commit:** 
+„Stage 1 GREEN (Copilot): show separate message for invalid answers”

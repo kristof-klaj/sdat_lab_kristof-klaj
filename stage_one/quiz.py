@@ -95,6 +95,7 @@ def play_quiz(
             output_fn(f"{label}) {choice}")
 
         answer = input_fn("Your answer: ")
+        valid_answer = answer.strip().upper() in {"A", "B", "C", "D"}
         correct = is_correct_answer(answer, question["correct_answer"])
         results.append(correct)
 
@@ -103,7 +104,15 @@ def play_quiz(
         else:
             correct_label = question["correct_answer"]
             correct_choice = question["options"][correct_label]
-            output_fn(f"Not quite. The correct answer is {correct_label}) {correct_choice}.")
+            if valid_answer:
+                output_fn(
+                    f"Not quite. The correct answer is {correct_label}) {correct_choice}."
+                )
+            else:
+                output_fn(
+                    f"Invalid character. The correct answer is "
+                    f"{correct_label}) {correct_choice}."
+                )
 
     score, total = calculate_score(results)
     output_fn(f"\nYou scored {score} out of {total}.")
