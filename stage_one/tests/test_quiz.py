@@ -129,12 +129,12 @@ class TestPlayQuiz(unittest.TestCase):
 
     def test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
         answer_values = [" b ", "X", "", "A", " b "]
-        correct_results = [True, False, False, True, True]
+        expected_reactions = ["correct", "invalid", "invalid", "correct", "correct"]
         result, events, answers = self._play_quiz_with_answers(answer_values)
 
         expected_events = [("output", "Welcome to the quiz!")]
-        for number, (question, is_correct) in enumerate(
-            zip(QUESTIONS, correct_results), start=1
+        for number, (question, reaction) in enumerate(
+            zip(QUESTIONS, expected_reactions), start=1
         ):
             expected_events.append(
                 ("output", f"\nQuestion {number}: {question['question']}")
@@ -144,31 +144,27 @@ class TestPlayQuiz(unittest.TestCase):
                 for label, choice in question["options"].items()
             )
             expected_events.append(("input", "Your answer: "))
-            if is_correct:
+            if reaction == "correct":
                 expected_events.append(("output", "Correct!"))
+            elif reaction == "invalid":
+                label = question["correct_answer"]
+                choice = question["options"][label]
+                expected_events.append(
+                    (
+                        "output",
+                        f"Invalid character. The correct answer is "
+                        f"{label}) {choice}.",
+                    )
+                )
             else:
                 label = question["correct_answer"]
                 choice = question["options"][label]
-                if answer_values[number - 1].strip().upper() not in {
-                    "A",
-                    "B",
-                    "C",
-                    "D",
-                }:
-                    expected_events.append(
-                        (
-                            "output",
-                            f"Invalid character. The correct answer is "
-                            f"{label}) {choice}.",
-                        )
+                expected_events.append(
+                    (
+                        "output",
+                        f"Not quite. The correct answer is {label}) {choice}.",
                     )
-                else:
-                    expected_events.append(
-                        (
-                            "output",
-                            f"Not quite. The correct answer is {label}) {choice}.",
-                        )
-                    )
+                )
         expected_events.append(("output", "\nYou scored 3 out of 5."))
 
         self.assertEqual(result, (3, 5))

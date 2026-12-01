@@ -155,3 +155,23 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 „Stage 1 GREEN (Copilot): show separate message for invalid answers”
+
+---
+## 8. – 2026-12-01 – Stage 1 / [REFACTOR] 3.1 ismétlés megszüntetése, teszt-orákulum
+
+**Prompt:**
+>Most a TDD REFACTOR lépés, a viselkedés nem változhat, minden tesztnek zöldnek kell maradnia.
+>
+>"stage_one/quiz.py": szüntesd meg az ismétlést. A válasz normalizálása ("strip().upper()") most az "is_correct_answer"-ben és a "play_quiz"-ban is szerepel. Legyen egyetlen helyen, például egy külön függvényben, és mindkét hely azt használja. Az üzenetekben a „The correct answer is [helyes betű]) [helyes válasz].” rész is kétszer szerepel, ezt is egyszer állítsd elő.
+>"stage_one/tests/test_quiz.py", "TestPlayQuiz" első tesztje: az elvárt üzenetet most a teszt maga számolja ki a válaszból ("strip().upper() not in {...}"), ami ugyanaz a logika, mint a kódban. Ehelyett rögzítsd előre minden válaszhoz az elvárt reakciót egy listában (például „correct”, „invalid”, „wrong”), és az elvárt eseményeket abból építsd fel. A teszt ne lazuljon: továbbra is pontosan ugyanazt ellenőrizze.
+>Git parancsot ne futtass. A válaszod végén sorold fel, mit változtattál.
+
+**Copilot válasza:**
+>A refaktor elkészült, a viselkedés nem változott.
+>
+>A quiz.py most egy _normalize_answer függvényt használ az is_correct_answer-ben és a play_quiz-ban. A helyes választ közlő szövegrész is csak egyszer készül el.
+>A test_quiz.py első TestPlayQuiz tesztje előre rögzített reakciólistából építi fel az elvárt eseményeket.
+>Mind a 16 teszt zöld. Git parancsot nem futtattam.
+
+**Commit:** 
+"Stage 1 REFACTOR (Copilot): remove duplication, fixed expected reactions in flow test"

@@ -64,9 +64,13 @@ QUESTIONS: tuple[Question, ...] = (
 )
 
 
+def _normalize_answer(answer: str) -> str:
+    return answer.strip().upper()
+
+
 def is_correct_answer(answer: str, correct_answer: str) -> bool:
     """Return whether an A-D answer matches, ignoring case and outer spaces."""
-    return answer.strip().upper() == correct_answer
+    return _normalize_answer(answer) == correct_answer
 
 
 def calculate_score(results: Iterable[bool]) -> tuple[int, int]:
@@ -95,8 +99,9 @@ def play_quiz(
             output_fn(f"{label}) {choice}")
 
         answer = input_fn("Your answer: ")
-        valid_answer = answer.strip().upper() in {"A", "B", "C", "D"}
-        correct = is_correct_answer(answer, question["correct_answer"])
+        normalized_answer = _normalize_answer(answer)
+        valid_answer = normalized_answer in {"A", "B", "C", "D"}
+        correct = normalized_answer == question["correct_answer"]
         results.append(correct)
 
         if correct:
@@ -104,15 +109,13 @@ def play_quiz(
         else:
             correct_label = question["correct_answer"]
             correct_choice = question["options"][correct_label]
+            correct_answer_text = (
+                f"The correct answer is {correct_label}) {correct_choice}."
+            )
             if valid_answer:
-                output_fn(
-                    f"Not quite. The correct answer is {correct_label}) {correct_choice}."
-                )
+                output_fn(f"Not quite. {correct_answer_text}")
             else:
-                output_fn(
-                    f"Invalid character. The correct answer is "
-                    f"{correct_label}) {correct_choice}."
-                )
+                output_fn(f"Invalid character. {correct_answer_text}")
 
     score, total = calculate_score(results)
     output_fn(f"\nYou scored {score} out of {total}.")
