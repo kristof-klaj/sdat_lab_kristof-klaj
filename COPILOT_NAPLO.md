@@ -230,3 +230,20 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 GREEN (Copilot): add question loader with validation"
+
+---
+## 11. – 2026-12-02 – Stage 2 / [REFACTOR] 1–2. mérföldkő: kérdésellenőrzés külön függvényben, közös teszt alaposztály
+
+**Prompt:**
+>Most jön a REFACTOR lépés a Stage 2 első két mérföldkövéhez. A viselkedés nem változhat, minden tesztnek zöldnek kell maradnia.
+>A "stage_two/question_loader.py"-ban a "load_questions" túl hosszú. Emeld ki az egy kérdést ellenőrző részt egy külön függvénybe, és a fix értékeket (kötelező mezők, A–D címkék, nehézségi szintek) tedd modulszintű konstansokba. Ha egy kérdés nem objektum, a hibaüzenet ne a "question" mezőt említse.
+>A "stage_two/tests/test_question_loader.py"-ban a két tesztosztály ugyanazt a setUp-ot és _write_json-t használja, ezt vond össze (pl. egy közös alaposztályba). A tesztesetek tartalmán és számán ne változtass.
+>A "quiz.py"-hoz ne nyúlj. Futtasd le a teszteket a stage_two mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal. Git parancsot ne futtass. A válaszod végén írd le röviden, mit változtattál.
+
+**Copilot válasza:**
+>A kérdésenkénti ellenőrzést külön függvénybe emeltem, a mezőket, válaszcímkéket és nehézségi szinteket modulszintű konstansokba tettem. Az objektumként nem értelmezhető kérdés hibaüzenete már nem említi a question mezőt. A tesztosztályok közös setUp-ját és _write_json metódusát közös alaposztályba vontam, a tesztesetek tartalma és száma nem változott.
+>
+>Módosított fájlok: question_loader.py és test_question_loader.py. A quiz.py-hoz nem nyúltam. Mindkét kért tesztfuttatás sikeres: 29 teszt zöld unittesttel és pytesttel.
+
+**Commit:** 
+"Stage 2 REFACTOR (Copilot): extract question validation, share test setup"

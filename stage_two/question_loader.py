@@ -1,9 +1,58 @@
 import json
 from pathlib import Path
 
+REQUIRED_FIELDS = ("question", "options", "correct_answer", "difficulty")
+OPTION_LABELS = ("A", "B", "C", "D")
+DIFFICULTY_LEVELS = ("easy", "medium", "hard")
+
 
 class QuestionDataError(Exception):
     """Raised when question data cannot be read or is invalid."""
+
+
+def _validate_question(question, number):
+    if not isinstance(question, dict):
+        raise QuestionDataError(f"Question {number} must be an object.")
+
+    for field in REQUIRED_FIELDS:
+        if field not in question:
+            raise QuestionDataError(
+                f"Question {number}, field '{field}' is required."
+            )
+
+    text = question["question"]
+    if not isinstance(text, str) or not text.strip():
+        raise QuestionDataError(
+            f"Question {number}, field 'question' must be non-empty text."
+        )
+
+    options = question["options"]
+    if not isinstance(options, dict) or set(options) != set(OPTION_LABELS):
+        raise QuestionDataError(
+            f"Question {number}, field 'options' must contain exactly "
+            "the labels A, B, C, and D."
+        )
+
+    for label, option_text in options.items():
+        if not isinstance(option_text, str) or not option_text.strip():
+            raise QuestionDataError(
+                f"Question {number}, field 'options[{label!r}]' "
+                "must be non-empty text."
+            )
+
+    correct_answer = question["correct_answer"]
+    if not isinstance(correct_answer, str) or correct_answer not in options:
+        raise QuestionDataError(
+            f"Question {number}, field 'correct_answer' must be one "
+            "of A, B, C, or D."
+        )
+
+    difficulty = question["difficulty"]
+    if not isinstance(difficulty, str) or difficulty not in DIFFICULTY_LEVELS:
+        raise QuestionDataError(
+            f"Question {number}, field 'difficulty' must be easy, "
+            "medium, or hard."
+        )
 
 
 def load_questions(file_path):
@@ -29,53 +78,6 @@ def load_questions(file_path):
         )
 
     for number, question in enumerate(questions, start=1):
-        if not isinstance(question, dict):
-            raise QuestionDataError(
-                f"Question {number}, field 'question': expected a question object."
-            )
-
-        for field in ("question", "options", "correct_answer", "difficulty"):
-            if field not in question:
-                raise QuestionDataError(
-                    f"Question {number}, field '{field}' is required."
-                )
-
-        text = question["question"]
-        if not isinstance(text, str) or not text.strip():
-            raise QuestionDataError(
-                f"Question {number}, field 'question' must be non-empty text."
-            )
-
-        options = question["options"]
-        if not isinstance(options, dict) or set(options) != {"A", "B", "C", "D"}:
-            raise QuestionDataError(
-                f"Question {number}, field 'options' must contain exactly "
-                "the labels A, B, C, and D."
-            )
-
-        for label, option_text in options.items():
-            if not isinstance(option_text, str) or not option_text.strip():
-                raise QuestionDataError(
-                    f"Question {number}, field 'options[{label!r}]' "
-                    "must be non-empty text."
-                )
-
-        correct_answer = question["correct_answer"]
-        if not isinstance(correct_answer, str) or correct_answer not in options:
-            raise QuestionDataError(
-                f"Question {number}, field 'correct_answer' must be one "
-                "of A, B, C, or D."
-            )
-
-        difficulty = question["difficulty"]
-        if not isinstance(difficulty, str) or difficulty not in {
-            "easy",
-            "medium",
-            "hard",
-        }:
-            raise QuestionDataError(
-                f"Question {number}, field 'difficulty' must be easy, "
-                "medium, or hard."
-            )
+        _validate_question(question, number)
 
     return questions

@@ -20,7 +20,7 @@ def make_question(number):
     }
 
 
-class TestLoadValidQuestionData(unittest.TestCase):
+class QuestionLoaderTestCase(unittest.TestCase):
     def setUp(self):
         temporary_directory = tempfile.TemporaryDirectory()
         self.addCleanup(temporary_directory.cleanup)
@@ -30,6 +30,8 @@ class TestLoadValidQuestionData(unittest.TestCase):
         self.file_path.write_text(json.dumps(payload), encoding="utf-8")
         return str(self.file_path)
 
+
+class TestLoadValidQuestionData(QuestionLoaderTestCase):
     def test_loads_question_text_options_answer_and_difficulty(self):
         questions = [make_question(number) for number in range(1, 6)]
         file_path = self._write_json({"questions": questions})
@@ -39,16 +41,7 @@ class TestLoadValidQuestionData(unittest.TestCase):
         self.assertEqual(loaded_questions, questions)
 
 
-class TestRejectInvalidQuestionData(unittest.TestCase):
-    def setUp(self):
-        temporary_directory = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary_directory.cleanup)
-        self.file_path = Path(temporary_directory.name) / "questions.json"
-
-    def _write_json(self, payload):
-        self.file_path.write_text(json.dumps(payload), encoding="utf-8")
-        return str(self.file_path)
-
+class TestRejectInvalidQuestionData(QuestionLoaderTestCase):
     def _assert_invalid_questions_rejected(self, questions):
         file_path = self._write_json({"questions": questions})
         with self.assertRaises(QuestionDataError):
