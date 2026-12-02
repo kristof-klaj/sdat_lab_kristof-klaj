@@ -175,3 +175,38 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 1 REFACTOR (Copilot): remove duplication, fixed expected reactions in flow test"
+
+---
+## 9. – 2026-12-02 – Stage 2 / [RED] 1–2. mérföldkő: kérdések betöltése és validálása JSON fájlból
+
+**Prompt:**
+>Most kezdjük a Stage 2-t a QUIZ_PROJECT.md alapján. Ez TDD RED lépés, és a "Stage 2 TDD milestones" első két pontját fedi le (Load valid data, Reject invalid data). A formátum JSON, a repó gyökerében lévő "quiz_questions.json" mintájára.
+>A betöltés külön modulba kerüljön: "stage_two/question_loader.py", benne egy "load_questions([fájl útvonala])" függvény, ami hibás vagy olvashatatlan fájlnál egy saját kivételt dob ("QuestionDataError") érthető hibaüzenettel. Ezt a modult még ne írd meg, csak a teszteket.
+>Hozd létre a "stage_two/tests/test_question_loader.py"-t, unittest.TestCase osztályokkal. A tesztek ideiglenes fájlokat használjanak (tempfile), ne a valódi kérdésfájlt.
+>Tesztesetek:
+>érvényes fájl betöltése: a kérdések szövege, az opciók, a correct_answer és a difficulty helyesen jön vissza
+>hiányzó fájl, és nem érvényes JSON tartalom
+>5-nél kevesebb kérdés
+>hiányzó mező (question, options, correct_answer, difficulty)
+>üres vagy csak whitespace kérdésszöveg
+>nem pontosan 4 opció, vagy nem A, B, C, D címkék, vagy üres opciószöveg
+>a correct_answer nem az opciók egyik címkéje
+>nem támogatott difficulty (csak "easy", "medium", "hard" lehet)
+>egyetlen hibás kérdés is hibát okoz, nem hagyja ki csendben A tesztek most bukjanak el, mert az implementáció még nincs meg. Git parancsot ne futtass. A válaszod végén sorold fel, milyen teszteket írtál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>Létrehoztam a test_question_loader.py fájlt. Implementációt nem írtam, és tesztfájlokat sem módosítottam.
+>
+>A tesztek lefedik:
+>
+>Érvényes, legalább öt kérdéses JSON betöltését, az összes mezővel és mindhárom támogatott nehézségi szinttel.
+>Hiányzó és nem olvasható fájlútvonalat, valamint hibás JSON-t.
+>Ötnél kevesebb kérdést, a kötelező mezők hiányát és üres vagy whitespace-es szövegeket.
+>Hibás opciószámot, címkéket vagy opciószöveget; érvénytelen correct_answer-t és nem támogatott nehézséget.
+>Egy hibás rekord elutasítását egy hat kérdéses fájlban, hogy ne lehessen csendben kihagyni.
+>A futtatás a várt RED állapotban állt meg: a question_loader modul még nem létezik, ezért a tesztimport ModuleNotFoundError hibát adott. Git parancsot nem futtattam.
+>
+>Javaslat: GREEN lépésben minden fájl-, JSON- és adatsémahibát fordíts QuestionDataError kivétellé, és validáld az összes rekordot, mielőtt visszaadod a listát.
+
+**Commit:** 
+"Stage 2 RED (Copilot): load and validate questions from a JSON file"
