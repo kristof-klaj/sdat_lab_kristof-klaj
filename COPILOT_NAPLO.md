@@ -210,3 +210,23 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 RED (Copilot): load and validate questions from a JSON file"
+
+---
+## 10. – 2026-12-02 – Stage 2 / [GREEN] 1–2. mérföldkő: question_loader.py betölti és validálja a kérdéseket
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 2 első két mérföldkövéhez. Írd meg a "stage_two/question_loader.py" modult úgy, hogy a "stage_two/tests/test_question_loader.py" összes tesztje átmenjen. A tesztfájlokat ne módosítsd.
+>A modulban legyen egy "QuestionDataError" kivétel és egy "load_questions([fájl útvonala])" függvény, ami a kérdések listáját adja vissza ugyanabban a formában, ahogy a JSON-ban vannak.
+>Minden fájlhiba (nem létező vagy nem olvasható fájl), hibás JSON és adathiba legyen "QuestionDataError", érthető hibaüzenettel, ami megmondja, melyik kérdéssel és melyik mezővel van a baj.
+>Csak annyi kódot írj, amennyi a tesztekhez kell. A "quiz.py"-hoz még ne nyúlj, a játékba majd egy későbbi lépésben kötjük be.
+>Futtasd le a teszteket a stage_two mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>Elkészítettem a question_loader.py modult. A load_questions betölti és ellenőrzi a JSON-adatokat; fájl-, JSON- és adathibáknál érthető QuestionDataError kivételt ad. A quiz.py-t és a teszteket nem módosítottam.
+>
+>Mindkét kért futtatás sikeres: python -m unittest -v és python -m pytest -v tests (29 teszt zöld mindkettővel).
+>
+>Javaslat: a következő lépésben lehet a betöltőt bekötni a játékba.
+
+**Commit:** 
+"Stage 2 GREEN (Copilot): add question loader with validation"
