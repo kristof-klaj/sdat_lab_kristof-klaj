@@ -3,6 +3,8 @@
 from collections.abc import Callable, Iterable, Sequence
 from typing import TypedDict
 
+DIFFICULTY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 3}
+
 
 class Question(TypedDict):
     question: str
@@ -77,6 +79,26 @@ def calculate_score(results: Iterable[bool]) -> tuple[int, int]:
     """Return the number of correct answers and the number of questions."""
     results = tuple(results)
     return sum(results), len(results)
+
+
+def calculate_weighted_score(
+    questions: Sequence[dict[str, str]], results: Sequence[bool]
+) -> tuple[int, int, int]:
+    """Return earned points, maximum points, and the rounded percentage."""
+    maximum_score = sum(
+        DIFFICULTY_WEIGHTS[question["difficulty"]] for question in questions
+    )
+    earned_score = sum(
+        DIFFICULTY_WEIGHTS[question["difficulty"]]
+        for question, correct in zip(questions, results)
+        if correct
+    )
+    percentage = (
+        (earned_score * 200 + maximum_score) // (2 * maximum_score)
+        if maximum_score
+        else 0
+    )
+    return earned_score, maximum_score, percentage
 
 
 def play_quiz(

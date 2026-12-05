@@ -281,3 +281,20 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 RED (Copilot): weighted score with difficulty weights and percentage"
+
+---
+## 13. – 2026-12-05 – Stage 2 / [GREEN] 4. mérföldkő: calculate_weighted_score súlyokkal és felfelé kerekített százalékkal
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 2 4. mérföldkövéhez. Írd meg a "calculate_weighted_score([kérdések], [eredmények])" függvényt a "stage_two/quiz.py"-ban úgy, hogy a "TestCalculateWeightedScore" tesztjei átmenjenek. A tesztfájlokat ne módosítsd.
+>A súlyok ("easy" = 1, "medium" = 2, "hard" = 3) egy modulszintű konstansban legyenek. A százalék kerekítéséhez ne a round() függvényt használd, hanem olyan megoldást, ami a pontosan feles értéket felfelé kerekíti.
+>Csak annyi kódot írj, amennyi a tesztekhez kell. A "play_quiz"-hoz és a "question_loader.py"-hoz még ne nyúlj, a játékba majd a következő mérföldkőnél kötjük be.
+>Futtasd le a teszteket a stage_two mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>A quiz.py fájlban hozzáadtam a modulszintű DIFFICULTY_WEIGHTS konstansot és a calculate_weighted_score függvényt. A százalékot egész aritmetikával, félértéknél felfelé kerekíti. A tesztfájlokat, a play_quiz-t és a question_loader.py-t nem módosítottam.
+>
+>Mindkét kért futtatás zöld: python -m unittest -v — 34 teszt sikeres; python -m pytest -v tests — 34 teszt sikeres. Nincs külön javaslatom.
+
+**Commit:** 
+"Stage 2 GREEN (Copilot): calculate weighted score with half-up percentage"
