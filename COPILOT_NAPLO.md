@@ -411,3 +411,33 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 3 GREEN (Copilot): round rules for fast answers, question pool and next-round weights"
+
+---
+## 18. – 2026-12-05 – Stage 3 / [RED] 1., 2., 7. mérföldkő: play_round (kevert sorrend, válaszidő mérése, kör súlyaival számolt eredmény)
+
+**Prompt:**
+>Most jön a Stage 3 második TDD ciklusa a QUIZ_PROJECT.md alapján, az 1., 2. és 7. mérföldkő együtt (Question order, Response timing, Round results). Ez TDD RED lépés, implementációt még ne írj, csak a "stage_three/tests/test_quiz.py"-t módosítsd új tesztosztályokkal. A meglévő teszteket ne változtasd.
+>Egy kör lejátszása egy új függvény lesz a "stage_three/quiz.py"-ban: "play_round([kérdések], [súlyok], input_fn, output_fn, clock_fn, shuffle_fn)".
+>
+>[súlyok]: szótár, a kulcs a kérdés szövege, ugyanolyan, mint a "round_rules.next_round_weights" eredménye
+>clock_fn: mint a time.monotonic, másodpercet ad vissza. A tesztekben hamis óra legyen előre megadott értékekkel, valódi várakozás nélkül.
+>shuffle_fn: mint a random.shuffle, helyben keveri a kapott listát. A tesztekben például megfordítja a listát.
+>a visszatérési érték "round_rules.QuestionResult" lista a feltevés sorrendjében
+>Tesztesetek:
+>a kör a shuffle_fn által kevert sorrendben teszi fel a kérdéseket, mindegyiket pontosan egyszer, a shuffle_fn egyszer hívódik, és az átadott kérdéslista nem változik
+>minden kérdésnél az eltelt idő a két óraérték különbsége, helyes, rossz és érvénytelen ("x" és üres) válasznál is, és a helyesség is jól van eltárolva
+>az óra a kérdés és a 4 válasz kiírása után indul és közvetlenül a válasz beolvasása után áll meg: egy közös eseménylistával ellenőrizd a kiírás, az óra és a beolvasás sorrendjét
+>a kör végén a "You scored [X] out of [Y]." és a "Weighted score: [pont] out of [maximum] ([százalék]%)." sor a kör súlyaival számol, nem az alap súlyokkal (pl. egy medium kérdés 3-as súllyal)
+>a "calculate_weighted_score([kérdések], [eredmények], [súlyok])" a megadott súlyokat használja, súlyok nélkül maradnak az alap súlyok
+>Mindenhol "import quiz" és "quiz.[függvény]" formát használj, hogy a hiányzó függvény csak az új teszteket buktassa el.
+>A tesztek most bukjanak el. Git parancsot ne futtass. A válaszod végén sorold fel, milyen teszteket írtál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>A test_quiz.py fájlban új tesztosztályokat adtam hozzá; implementációt és meglévő teszteket nem módosítottam. A futtatás RED eredménye: a 21 tesztből 5 hibázik a még hiányzó play_round és a súlyokat fogadó calculate_weighted_score miatt. A többi teszt sikeres, a Pylance nem jelzett diagnosztikát.
+>
+>Új tesztek: kevert sorrend és eredeti kérdéslista megőrzése; helyes, hibás és érvénytelen válaszok időmérése; óra–kiírás–bevitel sorrend; kör végi súlyozott összesítés; egyedi súlyok és az alap súlyokra való visszaesés.
+>
+>Javaslatom nincs.
+
+**Commit:** 
+"Stage 3 RED (Copilot): play one round with shuffled order, response timing and round weights"

@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import quiz
+import round_rules
 
 
 def _make_sample_question(number, correct_answer, difficulty):
@@ -378,4 +379,173 @@ class TestRunQuizFromFile(unittest.TestCase):
                 "\nYou scored 4 out of 5.",
                 "Weighted score: 6 out of 9 (67%).",
             ],
+        )
+
+
+class TestPlayRoundQuestionOrder(unittest.TestCase):
+    def test_round_uses_shuffled_order_once_without_mutating_the_question_list(self):
+        questions = list(SAMPLE_QUESTIONS)
+        original_questions = list(questions)
+        shuffled_questions = list(reversed(questions))
+        shuffle_calls = []
+        output = []
+        clock_values = iter([0, 1, 3, 6, 10, 15, 21, 28, 36, 45])
+
+        def reverse_in_place(items):
+            shuffle_calls.append(items)
+            items.reverse()
+
+        results = quiz.play_round(
+            questions,
+            {question["question"]: 1 for question in questions},
+            Mock(side_effect=[q["correct_answer"] for q in shuffled_questions]),
+            output.append,
+            lambda: next(clock_values),
+            reverse_in_place,
+        )
+
+        question_prompts = [
+            text for text in output if text.startswith("\nQuestion ")
+        ]
+        self.assertEqual(
+            question_prompts,
+            [
+                f"\nQuestion {number}: {question['question']}"
+                for number, question in enumerate(shuffled_questions, start=1)
+            ],
+        )
+        self.assertEqual(len(shuffle_calls), 1)
+        self.assertIsNot(shuffle_calls[0], questions)
+        self.assertEqual(questions, original_questions)
+        self.assertEqual(
+            results,
+            [
+                round_rules.QuestionResult(question, True, elapsed)
+                for question, elapsed in zip(shuffled_questions, (1, 2, 3, 4, 9))
+            ],
+        )
+
+
+class TestPlayRoundResponseTiming(unittest.TestCase):
+    def test_records_elapsed_time_and_correctness_for_all_answer_kinds(self):
+        questions = SAMPLE_QUESTIONS[:4]
+        clock_values = iter([0, 0.5, 1, 4, 10, 12, 12.5, 14])
+        answers = Mock(side_effect=["B", "A", "x", ""])
+
+        results = quiz.play_round(
+            questions,
+            {question["question"]: 1 for question in questions},
+            answers,
+            Mock(),
+            lambda: next(clock_values),
+            Mock(),
+        )
+
+        self.assertEqual(
+            results,
+            [
+                round_rules.QuestionResult(questions[0], True, 0.5),
+                round_rules.QuestionResult(questions[1], False, 3),
+                round_rules.QuestionResult(questions[2], False, 2),
+                round_rules.QuestionResult(questions[3], False, 0.5),
+            ],
+        )
+
+
+class TestPlayRoundClockOrdering(unittest.TestCase):
+    def test_clock_starts_after_choices_and_stops_immediately_after_input(self):
+        question = SAMPLE_QUESTIONS[1]
+        events = []
+        clock_values = iter([7, 9])
+
+        def output_fn(text):
+            events.append(("output", text))
+
+        def input_fn(prompt):
+            events.append(("input", prompt))
+            return question["correct_answer"]
+
+        def clock_fn():
+            value = next(clock_values)
+            events.append(("clock", value))
+            return value
+
+        quiz.play_round(
+            [question],
+            {question["question"]: 3},
+            input_fn,
+            output_fn,
+            clock_fn,
+            Mock(),
+        )
+
+        question_start = events.index(
+            ("output", f"\nQuestion 1: {question['question']}")
+        )
+        self.assertEqual(
+            events[question_start : question_start + 8],
+            [
+                ("output", f"\nQuestion 1: {question['question']}"),
+                *[
+                    ("output", f"{label}) {choice}")
+                    for label, choice in question["options"].items()
+                ],
+                ("clock", 7),
+                ("input", "Your answer: "),
+                ("clock", 9),
+            ],
+        )
+
+
+class TestPlayRoundWeightedResults(unittest.TestCase):
+    def test_round_summary_uses_the_supplied_weights(self):
+        questions = [SAMPLE_QUESTIONS[1], SAMPLE_QUESTIONS[0]]
+        weights = {
+            questions[0]["question"]: 3,
+            questions[1]["question"]: 2,
+        }
+        answers = Mock(side_effect=["C", "A"])
+        output = []
+        clock_values = iter([0, 1, 2, 3])
+
+        result = quiz.play_round(
+            questions,
+            weights,
+            answers,
+            output.append,
+            lambda: next(clock_values),
+            Mock(),
+        )
+
+        self.assertEqual(
+            result,
+            [
+                round_rules.QuestionResult(questions[0], True, 1),
+                round_rules.QuestionResult(questions[1], False, 1),
+            ],
+        )
+        self.assertEqual(
+            output[-2:],
+            [
+                "\nYou scored 1 out of 2.",
+                "Weighted score: 3 out of 5 (60%).",
+            ],
+        )
+
+
+class TestWeightedScoreOverrides(unittest.TestCase):
+    def test_calculate_weighted_score_uses_custom_question_weights(self):
+        question = SAMPLE_QUESTIONS[1]
+        weights = {question["question"]: 3}
+
+        self.assertEqual(
+            quiz.calculate_weighted_score([question], [True], weights),
+            (3, 3, 100),
+        )
+
+    def test_calculate_weighted_score_defaults_to_difficulty_weights(self):
+        question = SAMPLE_QUESTIONS[1]
+
+        self.assertEqual(
+            quiz.calculate_weighted_score([question], [True]), (2, 2, 100)
         )
