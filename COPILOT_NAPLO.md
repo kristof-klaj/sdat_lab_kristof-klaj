@@ -298,3 +298,28 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 GREEN (Copilot): calculate weighted score with half-up percentage"
+
+---
+## 14. – 2026-12-05 – Stage 2 / [RED] 5. mérföldkő: fájlból betöltött játék, súlyozott pontszám a végén, QUESTIONS kivezetése a tesztekből
+
+**Prompt:**
+>Most jön a Stage 2 5. mérföldköve (Complete a file-backed game) a QUIZ_PROJECT.md alapján. Ez TDD RED lépés, a "stage_two/quiz.py"-hoz még ne nyúlj, csak a "stage_two/tests/test_quiz.py"-t módosítsd. A "test_question_loader.py"-hoz ne nyúlj.
+>A feladat szerint Stage 2-ben a kérdések nem lehetnek a Python kódban, ezért a "QUESTIONS" listát a GREEN lépésben törölni fogjuk. Ehhez igazítsd a teszteket:
+>a "TestQuestionData" osztályt töröld, mert ezt most már a loader tesztjei fedik le
+>a "TestPlayQuiz" tesztjei ne a "QUESTIONS"-t használják, hanem a tesztfájlban lévő 5 mintakérdést "difficulty" mezővel (vegyesen easy, medium, hard), és ezt adják át a "play_quiz"-nak
+>a játék végén a "You scored [X] out of [Y]." sor után jelenjen meg egy új sor: "Weighted score: [pont] out of [maximum] ([százalék]%)." és a "TestPlayQuiz" elvárásai ehhez igazodjanak
+>Írj egy új tesztosztályt a fájlból betöltött játékhoz: egy ideiglenes JSON fájlba (tempfile) írj 5 kérdést, és a "run_quiz_from_file([fájl útvonala], input_fn, output_fn)" függvénnyel játszd le. Ellenőrizd, hogy minden kérdés pontosan egyszer, sorrendben jelenik meg, és a végén megjelenik a helyes válaszok száma és a súlyozott pontszám.
+>A fájl tetején a "from quiz import ..." helyett mindenhol "import quiz" és "quiz.[függvény]" legyen, hogy a hiányzó függvény csak az új teszteket buktassa el.
+>A meglévő tesztek tartalmát ezen kívül ne változtasd. A tesztek most bukjanak el. Git parancsot ne futtass. A válaszod végén sorold fel, mit töröltél, mit módosítottál és milyen új teszteket írtál.
+
+**Copilot válasza:**
+>Csak a test_quiz.py fájlt módosítottam; a quiz.py-hoz és a test_question_loader.py-hoz nem nyúltam. Git parancsot nem futtattam.
+>
+>A RED ellenőrzésben a 28 tesztből 23 sikeres, 4 elbukik a még hiányzó súlyozott eredménykiírás miatt, az új fájlból játszó teszt pedig a még hiányzó run_quiz_from_file függvénynél hibázik. A fájl szintaktikai ellenőrzése sikeres.
+>
+>Töröltem: a TestQuestionData osztályt.
+>Módosítottam: a TestPlayQuiz tesztek most a tesztfájlban definiált, vegyes nehézségű mintakérdéseket adják át, és a súlyozott eredmény sort is ellenőrzik. A függvényimportokat import quiz és quiz.[függvény] formára cseréltem.
+>Új teszt: ideiglenes JSON-fájlból indított játék ellenőrzi a kérdések sorrendjét és egyszeri megjelenítését, valamint a végső helyesszámot és súlyozott pontszámot.
+
+**Commit:** 
+"Stage 2 RED (Copilot): file-backed game shows weighted score, tests no longer use QUESTIONS"

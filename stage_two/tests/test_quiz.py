@@ -1,8 +1,30 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
 import quiz
-from quiz import QUESTIONS, calculate_score, is_correct_answer, play_quiz
+
+
+def _make_sample_question(number, correct_answer, difficulty):
+    return {
+        "question": f"Question {number}?",
+        "options": {
+            label: f"Option {label} for question {number}" for label in "ABCD"
+        },
+        "correct_answer": correct_answer,
+        "difficulty": difficulty,
+    }
+
+
+SAMPLE_QUESTIONS = [
+    _make_sample_question(1, "B", "easy"),
+    _make_sample_question(2, "C", "medium"),
+    _make_sample_question(3, "D", "hard"),
+    _make_sample_question(4, "A", "easy"),
+    _make_sample_question(5, "B", "medium"),
+]
 
 
 class TestAnswerValidation(unittest.TestCase):
@@ -19,7 +41,9 @@ class TestAnswerValidation(unittest.TestCase):
                     f"\t{letter}\t",
                 ):
                     with self.subTest(answer=answer, correct_answer=correct_answer):
-                        self.assertTrue(is_correct_answer(answer, correct_answer))
+                        self.assertTrue(
+                            quiz.is_correct_answer(answer, correct_answer)
+                        )
 
     def test_empty_or_invalid_answer_is_incorrect(self):
         for answer in (
@@ -38,7 +62,7 @@ class TestAnswerValidation(unittest.TestCase):
             "AB",
         ):
             with self.subTest(answer=answer):
-                self.assertFalse(is_correct_answer(answer, "B"))
+                self.assertFalse(quiz.is_correct_answer(answer, "B"))
 
     def test_other_valid_answer_is_incorrect(self):
         for answer in (
@@ -59,57 +83,17 @@ class TestAnswerValidation(unittest.TestCase):
             " D ",
         ):
             with self.subTest(answer=answer):
-                self.assertFalse(is_correct_answer(answer, "B"))
-
-
-class TestQuestionData(unittest.TestCase):
-    def test_questions_include_at_least_five_items(self):
-        self.assertGreaterEqual(len(QUESTIONS), 5)
-
-    def test_question_text_is_nonempty_and_not_only_whitespace(self):
-        for index, question in enumerate(QUESTIONS):
-            with self.subTest(question_index=index):
-                text = question["question"]
-                self.assertIsInstance(text, str)
-                self.assertTrue(text.strip())
-
-    def test_each_question_has_exactly_the_a_to_d_options(self):
-        for index, question in enumerate(QUESTIONS):
-            with self.subTest(question_index=index):
-                self.assertEqual(set(question["options"]), {"A", "B", "C", "D"})
-
-    def test_option_text_is_nonempty_and_not_only_whitespace(self):
-        for index, question in enumerate(QUESTIONS):
-            with self.subTest(question_index=index):
-                for label, text in question["options"].items():
-                    with self.subTest(option=label):
-                        self.assertIsInstance(text, str)
-                        self.assertTrue(text.strip())
-
-    def test_correct_answer_is_the_key_of_an_option(self):
-        for index, question in enumerate(QUESTIONS):
-            with self.subTest(question_index=index):
-                self.assertIn(question["correct_answer"], question["options"])
-
-    def test_question_texts_are_unique(self):
-        question_texts = [question["question"] for question in QUESTIONS]
-        for index, text in enumerate(question_texts):
-            with self.subTest(question_index=index):
-                self.assertEqual(question_texts.count(text), 1)
-
-    def test_option_texts_are_unique_within_each_question(self):
-        for index, question in enumerate(QUESTIONS):
-            with self.subTest(question_index=index):
-                option_texts = list(question["options"].values())
-                self.assertEqual(len(option_texts), len(set(option_texts)))
+                self.assertFalse(quiz.is_correct_answer(answer, "B"))
 
 
 class TestScoreCalculation(unittest.TestCase):
     def test_calculate_score_returns_correct_and_total_counts(self):
-        self.assertEqual(calculate_score([True, False, True, False, True]), (3, 5))
+        self.assertEqual(
+            quiz.calculate_score([True, False, True, False, True]), (3, 5)
+        )
 
     def test_calculate_score_handles_no_questions(self):
-        self.assertEqual(calculate_score([]), (0, 0))
+        self.assertEqual(quiz.calculate_score([]), (0, 0))
 
 
 class TestCalculateWeightedScore(unittest.TestCase):
@@ -188,7 +172,8 @@ class TestPlayQuiz(unittest.TestCase):
             return next(answer_iterator)
 
         answers = Mock(side_effect=provide_answer)
-        result = play_quiz(
+        result = quiz.play_quiz(
+            questions=SAMPLE_QUESTIONS,
             input_fn=answers,
             output_fn=lambda text: events.append(("output", text)),
         )
@@ -201,7 +186,7 @@ class TestPlayQuiz(unittest.TestCase):
 
         expected_events = [("output", "Welcome to the quiz!")]
         for number, (question, reaction) in enumerate(
-            zip(QUESTIONS, expected_reactions), start=1
+            zip(SAMPLE_QUESTIONS, expected_reactions), start=1
         ):
             expected_events.append(
                 ("output", f"\nQuestion {number}: {question['question']}")
@@ -232,14 +217,19 @@ class TestPlayQuiz(unittest.TestCase):
                         f"Not quite. The correct answer is {label}) {choice}.",
                     )
                 )
-        expected_events.append(("output", "\nYou scored 3 out of 5."))
+        expected_events.extend(
+            [
+                ("output", "\nYou scored 3 out of 5."),
+                ("output", "Weighted score: 4 out of 9 (44%)."),
+            ]
+        )
 
         self.assertEqual(result, (3, 5))
         self.assertEqual(events, expected_events)
-        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [call.args[0] for call in answers.call_args_list],
-            ["Your answer: "] * len(QUESTIONS),
+            ["Your answer: "] * len(SAMPLE_QUESTIONS),
         )
         self.assertEqual(
             sum(event == ("output", "Welcome to the quiz!") for event in events), 1
@@ -248,21 +238,26 @@ class TestPlayQuiz(unittest.TestCase):
             [event[1] for event in events if event[0] == "output" and event[1].startswith("\nQuestion ")],
             [
                 f"\nQuestion {number}: {question['question']}"
-                for number, question in enumerate(QUESTIONS, start=1)
+                for number, question in enumerate(SAMPLE_QUESTIONS, start=1)
             ],
         )
-        self.assertEqual(events[-1], ("output", "\nYou scored 3 out of 5."))
+        self.assertEqual(
+            events[-2], ("output", "\nYou scored 3 out of 5.")
+        )
+        self.assertEqual(
+            events[-1], ("output", "Weighted score: 4 out of 9 (44%).")
+        )
 
     def test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking(self):
         answer_values = ("", " \t ", "E", "1", "AB")
 
         result, events, answers = self._play_quiz_with_answers(answer_values)
 
-        self.assertEqual(result, (0, len(QUESTIONS)))
-        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(result, (0, len(SAMPLE_QUESTIONS)))
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [call.args[0] for call in answers.call_args_list],
-            ["Your answer: "] * len(QUESTIONS),
+            ["Your answer: "] * len(SAMPLE_QUESTIONS),
         )
         self.assertEqual(
             [
@@ -275,7 +270,7 @@ class TestPlayQuiz(unittest.TestCase):
                     f"Invalid character. The correct answer is "
                     f"{question['correct_answer']}) "
                     f"{question['options'][question['correct_answer']]}.")
-                for question in QUESTIONS
+                for question in SAMPLE_QUESTIONS
             ],
         )
         self.assertFalse(
@@ -285,18 +280,19 @@ class TestPlayQuiz(unittest.TestCase):
                 for kind, text in events
             )
         )
-        self.assertEqual(events[-1], ("output", f"\nYou scored 0 out of {len(QUESTIONS)}."))
+        self.assertEqual(events[-2], ("output", f"\nYou scored 0 out of {len(SAMPLE_QUESTIONS)}."))
+        self.assertEqual(events[-1], ("output", "Weighted score: 0 out of 9 (0%)."))
 
     def test_play_quiz_with_all_correct_answers_shows_full_score(self):
-        answer_values = [question["correct_answer"] for question in QUESTIONS]
+        answer_values = [question["correct_answer"] for question in SAMPLE_QUESTIONS]
 
         result, events, answers = self._play_quiz_with_answers(answer_values)
 
-        self.assertEqual(result, (len(QUESTIONS), len(QUESTIONS)))
-        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(result, (len(SAMPLE_QUESTIONS), len(SAMPLE_QUESTIONS)))
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [text for kind, text in events if kind == "output"].count("Correct!"),
-            len(QUESTIONS),
+            len(SAMPLE_QUESTIONS),
         )
         self.assertFalse(
             any(
@@ -306,19 +302,27 @@ class TestPlayQuiz(unittest.TestCase):
         )
         self.assertEqual(
             events[-1],
-            ("output", f"\nYou scored {len(QUESTIONS)} out of {len(QUESTIONS)}."),
+            ("output", "Weighted score: 9 out of 9 (100%)."),
+        )
+        self.assertEqual(
+            events[-2],
+            (
+                "output",
+                f"\nYou scored {len(SAMPLE_QUESTIONS)} out of "
+                f"{len(SAMPLE_QUESTIONS)}.",
+            ),
         )
 
     def test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice(self):
         answer_values = [
             next(label for label in "ABCD" if label != question["correct_answer"])
-            for question in QUESTIONS
+            for question in SAMPLE_QUESTIONS
         ]
 
         result, events, answers = self._play_quiz_with_answers(answer_values)
 
-        self.assertEqual(result, (0, len(QUESTIONS)))
-        self.assertEqual(answers.call_count, len(QUESTIONS))
+        self.assertEqual(result, (0, len(SAMPLE_QUESTIONS)))
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [
                 text
@@ -330,7 +334,7 @@ class TestPlayQuiz(unittest.TestCase):
                     f"Not quite. The correct answer is "
                     f"{question['correct_answer']}) "
                     f"{question['options'][question['correct_answer']]}.")
-                for question in QUESTIONS
+                for question in SAMPLE_QUESTIONS
             ],
         )
         self.assertFalse(
@@ -339,4 +343,39 @@ class TestPlayQuiz(unittest.TestCase):
                 for kind, text in events
             )
         )
-        self.assertEqual(events[-1], ("output", f"\nYou scored 0 out of {len(QUESTIONS)}."))
+        self.assertEqual(events[-2], ("output", f"\nYou scored 0 out of {len(SAMPLE_QUESTIONS)}."))
+        self.assertEqual(events[-1], ("output", "Weighted score: 0 out of 9 (0%)."))
+
+
+class TestRunQuizFromFile(unittest.TestCase):
+    def test_file_backed_game_presents_questions_once_in_order_and_displays_scores(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            file_path = Path(temporary_directory) / "questions.json"
+            file_path.write_text(
+                json.dumps({"questions": SAMPLE_QUESTIONS}), encoding="utf-8"
+            )
+            answers = Mock(side_effect=["B", "C", "A", "A", "B"])
+            output = []
+
+            quiz.run_quiz_from_file(
+                str(file_path), answers, output.append
+            )
+
+        question_prompts = [
+            text for text in output if text.startswith("\nQuestion ")
+        ]
+        self.assertEqual(
+            question_prompts,
+            [
+                f"\nQuestion {number}: {question['question']}"
+                for number, question in enumerate(SAMPLE_QUESTIONS, start=1)
+            ],
+        )
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
+        self.assertEqual(
+            output[-2:],
+            [
+                "\nYou scored 4 out of 5.",
+                "Weighted score: 6 out of 9 (67%).",
+            ],
+        )
