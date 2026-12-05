@@ -386,3 +386,28 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 3 RED (Copilot): round rules for average time, question pool and next-round weights"
+
+---
+## 17. – 2026-12-05 – Stage 3 / [GREEN] 3-5. mérföldkő: round_rules.py (átlagos válaszidő, gyors válaszok, kérdéskészlet, következő kör súlyai)
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 3 3-5. mérföldkövéhez. Írd meg a "stage_three/round_rules.py" modult úgy, hogy a "stage_three/tests/test_round_rules.py" tesztjei átmenjenek. A tesztfájlokat ne módosítsd.
+>A modulban legyen:
+>
+>"QuestionResult" a kérdéssel, a helyességgel és az eltelt idővel másodpercben, ahogy a tesztek használják
+>"average_response_time", "fast_correct_questions", "next_question_pool" és "next_round_weights" függvények
+>Szabályok:
+>gyors csak a helyes és az átlagnál szigorúan gyorsabb válasz
+>a gyors kérdések a körben kapott sorrendjükben maradnak ki, de csak addig, amíg legalább 5 kérdés marad a következő körre
+>a következő kör súlya az alap súly + 1, ha a válasz rossz volt vagy legalább 10 másodpercig tartott, különben az alap súly
+>Az 5 kérdéses minimum és a 10 másodperces határ legyen modulszintű konstans. A "DIFFICULTY_WEIGHTS" konstanst helyezd át a "quiz.py"-ból a "round_rules.py"-ba, és a "quiz.py" onnan importálja, hogy csak egy helyen legyen. A "quiz.py"-ban ezen kívül ne változtass semmit, a "question_loader.py"-hoz ne nyúlj.
+>Csak annyi kódot írj, amennyi a tesztekhez kell.
+>Futtasd le a teszteket a stage_three mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>Elkészült a round_rules.py a QuestionResult típussal és a négy körszabály-függvénnyel. A minimum kérdésszám és a lassú válasz határa modulszintű konstans; a DIFFICULTY_WEIGHTS egyetlen definíciója most a round_rules.py-ban van, a quiz.py onnan importálja. Más meglévő fájlt nem módosítottam.
+>
+>Mindkét futtatás sikeres: python -m unittest -v — 38 teszt; python -m pytest -v tests — 38 teszt, 96 alteset. Nincs külön javaslatom.
+
+**Commit:** 
+"Stage 3 GREEN (Copilot): round rules for fast answers, question pool and next-round weights"

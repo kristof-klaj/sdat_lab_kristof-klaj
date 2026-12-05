@@ -5,8 +5,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from question_loader import QuestionDataError, load_questions
-
-DIFFICULTY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 3}
+from round_rules import DIFFICULTY_WEIGHTS
 
 
 class Question(TypedDict):
