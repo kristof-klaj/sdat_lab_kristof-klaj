@@ -345,3 +345,44 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 GREEN (Copilot): load questions from JSON file and show weighted score"
+
+---
+## 16. – 2026-12-05 – Stage 3 / [RED] 3-5. mérföldkő: átlagos válaszidő, gyors válaszok, kérdéskészlet, következő kör súlyai
+
+**Prompt:**
+>Most jön a Stage 3 első TDD ciklusa a QUIZ_PROJECT.md alapján, a 3., 4. és 5. mérföldkő együtt (Average and fast answers, Question pool, Dynamic weights). Ez TDD RED lépés, implementációt még ne írj.
+>A kör végi szabályok egy új modulba kerülnek: "stage_three/round_rules.py". A teszteket egy új "stage_three/tests/test_round_rules.py" fájlba írd, unittest.TestCase osztályokba. A meglévő fájlokhoz ne nyúlj.
+>Egy kör eredménye egy lista, minden megválaszolt kérdéshez egy "QuestionResult([kérdés], [helyes volt-e], [eltelt idő másodpercben])" elemmel, abban a sorrendben, ahogy a körben jöttek. A "QuestionResult" a "round_rules.py"-ban lesz.
+>A tesztelendő függvények:
+>
+>"average_response_time([eredmények])": a kör átlagos válaszideje
+>"fast_correct_questions([eredmények])": azok a kérdések, amiket a játékos helyesen és az átlagnál gyorsabban válaszolt meg
+>"next_question_pool([kérdéskészlet], [eredmények])": a következő kör kérdései
+>"next_round_weights([eredmények])": a következő kör súlyai egy szótárban, a kulcs a kérdés szövege
+>Tesztesetek:
+>az átlag minden válaszból számol, a rossz és érvénytelen válaszokból is (pl. 2, 4, 9 mp átlaga 5)
+>gyors csak a helyes és az átlagnál szigorúan gyorsabb válasz, az átlaggal pontosan egyenlő nem gyors, és a gyors de rossz válasz sem
+>8 kérdés, 2 gyors: mindkettő kimarad, 6 marad
+>6 kérdés, 1 gyors: kimarad, pont 5 marad
+>6 kérdés, 2 gyors: csak az marad ki, amelyiket a körben előbb kapta, 5 marad
+>5 kérdés, 1 gyors: semmi nem marad ki
+>helyes és 10 mp alatti válasz: az alap súly marad (easy 1, medium 2, hard 3)
+>rossz válasz: alap súly + 1
+>helyes válasz pontosan 10 mp alatt: alap súly + 1, 9.9 mp alatt: alap súly
+>rossz és lassú válasz: csak + 1
+>A tesztekben a kérdések a "quiz_questions.json" formátumú szótárak legyenek (question, options, correct_answer, difficulty), egy segédfüggvénnyel létrehozva. Valódi időmérés itt nem kell, az időket a tesztek közvetlenül adják meg.
+>A tesztek most bukjanak el, mert a modul még nincs meg. Git parancsot ne futtass. A válaszod végén sorold fel, milyen teszteket írtál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>Létrehoztam a test_round_rules.py fájlt; meglévő fájlokat nem módosítottam. A tesztfájl szintaktikai ellenőrzése sikeres. A futtatás a várt RED eredményt adta: ModuleNotFoundError: No module named 'round_rules'.
+>
+>Megírt tesztek (10):
+>
+>Válaszidő-átlag az összes válaszból, a hibásakat is beleértve.
+>Csak az átlagnál szigorúan gyorsabb, helyes válaszok kiválasztása.
+>Kérdéskészlet: 8 kérdésből 2, 6-ból 1, 6-ból 2 (csak az első), illetve 5-ből 0 kérdés marad ki.
+>Következő kör súlyai: helyes és gyors válaszok megtartják az alapsúlyt; hibás válaszok növelik; 10 másodpercnél nő, 9,9-nél nem; hibás és lassú válasz csak egyszer növeli.
+>Javaslatom nincs.
+
+**Commit:** 
+"Stage 3 RED (Copilot): round rules for average time, question pool and next-round weights"
