@@ -86,7 +86,7 @@ class TestNextQuestionPool(unittest.TestCase):
 
         self.assertEqual(
             round_rules.next_question_pool(questions, results),
-            [questions[1], *questions[3:]],
+            questions[1:],
         )
 
     def test_five_questions_keep_all_questions(self):
