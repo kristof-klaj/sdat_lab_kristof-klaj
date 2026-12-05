@@ -323,3 +323,25 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 RED (Copilot): file-backed game shows weighted score, tests no longer use QUESTIONS"
+
+---
+## 15. – 2026-12-05 – Stage 2 / [GREEN] 5. mérföldkő: run_quiz_from_file, súlyozott pontszám kiírása, QUESTIONS törölve
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 2 5. mérföldkövéhez. Módosítsd a "stage_two/quiz.py"-t úgy, hogy a "stage_two/tests" összes tesztje átmenjen. A tesztfájlokat ne módosítsd.
+>A "QUESTIONS" listát töröld a kódból, a "play_quiz" kérdéseit kötelező paraméterként kapja. A "Question" típusba vedd fel a "difficulty" mezőt.
+>A "play_quiz" a "You scored [X] out of [Y]." sor után írja ki: "Weighted score: [pont] out of [maximum] ([százalék]%)." a meglévő "calculate_weighted_score" függvénnyel.
+>Írd meg a "run_quiz_from_file([fájl útvonala], input_fn, output_fn)" függvényt, ami a "question_loader.py" "load_questions" függvényével betölti a kérdéseket és lejátssza a játékot.
+>Másold át a repó gyökerében lévő "quiz_questions.json"-t változtatás nélkül a "stage_two" mappába. Ha a "quiz.py"-t közvetlenül futtatjuk, ezt a fájlt töltse be a "quiz.py" mappájához képest, ne az aktuális mappához képest. Ha a fájl hibás vagy hiányzik, írjon ki egy érthető hibaüzenetet traceback nélkül, és lépjen ki hibakóddal.
+>A modul docstringje Stage 2-re utaljon. A "question_loader.py"-hoz ne nyúlj.
+>Futtasd le a teszteket a stage_two mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>A quiz.py most Stage 2-es: töröltem a beégetett kérdéseket, kötelezővé tettem a play_quiz kérdésparaméterét, felvettem a difficulty mezőt a Question típusba, és bekötöttem a súlyozott eredmény kiírását. Elkészült a run_quiz_from_file, a közvetlen indítás pedig a modul mappájából tölti be az adatfájlt; betöltési hiba esetén traceback nélkül, hibakóddal lép ki.
+>
+>A quiz_questions.json változatlan másolat; a forrás- és célfájl SHA-256 hash-e egyezik. Másik munkakönyvtárból is ellenőriztem a közvetlen indítást.
+>
+>Mindkét kért tesztfuttatás sikeres: python -m unittest -v — 28 teszt; python -m pytest -v tests — 28 teszt. A Pylance diagnosztika sem jelzett hibát. Nincs külön javaslatom.
+
+**Commit:** 
+"Stage 2 GREEN (Copilot): load questions from JSON file and show weighted score"

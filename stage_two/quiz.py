@@ -1,7 +1,10 @@
-"""A simple multiple-choice quiz for Stage 1."""
+"""A file-backed multiple-choice quiz for Stage 2."""
 
 from collections.abc import Callable, Iterable, Sequence
+from pathlib import Path
 from typing import TypedDict
+
+from question_loader import QuestionDataError, load_questions
 
 DIFFICULTY_WEIGHTS = {"easy": 1, "medium": 2, "hard": 3}
 
@@ -10,60 +13,7 @@ class Question(TypedDict):
     question: str
     options: dict[str, str]
     correct_answer: str
-
-
-QUESTIONS: tuple[Question, ...] = (
-    {
-        "question": "Which Python keyword defines a function?",
-        "options": {
-            "A": "func",
-            "B": "def",
-            "C": "function",
-            "D": "define",
-        },
-        "correct_answer": "B",
-    },
-    {
-        "question": "Which data type stores key-value pairs in Python?",
-        "options": {
-            "A": "list",
-            "B": "tuple",
-            "C": "dictionary",
-            "D": "string",
-        },
-        "correct_answer": "C",
-    },
-    {
-        "question": "Which operator checks whether two values are equal?",
-        "options": {
-            "A": "=",
-            "B": "!=",
-            "C": "is",
-            "D": "==",
-        },
-        "correct_answer": "D",
-    },
-    {
-        "question": "Which list method adds an item to the end of a list?",
-        "options": {
-            "A": "append()",
-            "B": "add()",
-            "C": "push()",
-            "D": "insert_end()",
-        },
-        "correct_answer": "A",
-    },
-    {
-        "question": "What does len('quiz') return?",
-        "options": {
-            "A": "3",
-            "B": "4",
-            "C": "5",
-            "D": "An error",
-        },
-        "correct_answer": "B",
-    },
-)
+    difficulty: str
 
 
 def _normalize_answer(answer: str) -> str:
@@ -102,7 +52,7 @@ def calculate_weighted_score(
 
 
 def play_quiz(
-    questions: Sequence[Question] = QUESTIONS,
+    questions: Sequence[Question],
     input_fn: Callable[[str], str] | None = None,
     output_fn: Callable[[str], None] | None = None,
 ) -> tuple[int, int]:
@@ -141,8 +91,27 @@ def play_quiz(
 
     score, total = calculate_score(results)
     output_fn(f"\nYou scored {score} out of {total}.")
+    earned_score, maximum_score, percentage = calculate_weighted_score(
+        questions, results
+    )
+    output_fn(
+        f"Weighted score: {earned_score} out of {maximum_score} ({percentage}%)."
+    )
     return score, total
 
 
+def run_quiz_from_file(
+    file_path: str | Path,
+    input_fn: Callable[[str], str] | None = None,
+    output_fn: Callable[[str], None] | None = None,
+) -> tuple[int, int]:
+    """Load questions from a file and run the quiz."""
+    questions = load_questions(file_path)
+    return play_quiz(questions, input_fn=input_fn, output_fn=output_fn)
+
+
 if __name__ == "__main__":
-    play_quiz()
+    try:
+        run_quiz_from_file(Path(__file__).with_name("quiz_questions.json"))
+    except QuestionDataError as error:
+        raise SystemExit(f"Could not start quiz: {error}") from None
