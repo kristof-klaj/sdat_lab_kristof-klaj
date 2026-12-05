@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
+import quiz
 from quiz import QUESTIONS, calculate_score, is_correct_answer, play_quiz
 
 
@@ -109,6 +110,72 @@ class TestScoreCalculation(unittest.TestCase):
 
     def test_calculate_score_handles_no_questions(self):
         self.assertEqual(calculate_score([]), (0, 0))
+
+
+class TestCalculateWeightedScore(unittest.TestCase):
+    def _question(self, difficulty):
+        return {"difficulty": difficulty}
+
+    def test_correct_answers_earn_each_difficulty_weight(self):
+        questions = [
+            self._question("easy"),
+            self._question("medium"),
+            self._question("hard"),
+        ]
+
+        result = quiz.calculate_weighted_score(questions, [True, True, True])
+
+        self.assertEqual(result, (6, 6, 100))
+
+    def test_incorrect_answers_earn_no_points(self):
+        questions = [
+            self._question("easy"),
+            self._question("medium"),
+            self._question("hard"),
+        ]
+
+        result = quiz.calculate_weighted_score(questions, [False, False, False])
+
+        self.assertEqual(result, (0, 6, 0))
+
+    def test_maximum_score_is_independent_of_answers(self):
+        questions = [
+            self._question("easy"),
+            self._question("medium"),
+            self._question("hard"),
+        ]
+
+        result = quiz.calculate_weighted_score(questions, [True, False, False])
+
+        self.assertEqual(result, (1, 6, 17))
+
+    def test_example_score_is_seven_out_of_ten_or_seventy_percent(self):
+        questions = [
+            self._question("hard"),
+            self._question("hard"),
+            self._question("medium"),
+            self._question("medium"),
+        ]
+
+        result = quiz.calculate_weighted_score(
+            questions, [True, False, True, True]
+        )
+
+        self.assertEqual(result, (7, 10, 70))
+
+    def test_half_percentage_rounds_up(self):
+        questions = [
+            self._question("easy"),
+            self._question("easy"),
+            self._question("hard"),
+            self._question("hard"),
+        ]
+
+        result = quiz.calculate_weighted_score(
+            questions, [True, False, False, False]
+        )
+
+        self.assertEqual(result, (1, 8, 13))
 
 
 class TestPlayQuiz(unittest.TestCase):

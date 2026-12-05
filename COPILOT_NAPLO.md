@@ -247,3 +247,37 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 2 REFACTOR (Copilot): extract question validation, share test setup"
+
+---
+## 12. – 2026-12-05 – Stage 2 / [RED] 4. mérföldkő: súlyozott pontszám, maximum és százalék
+
+**Prompt:**
+>Most jön a Stage 2 4. mérföldköve (Calculate weighted score) a QUIZ_PROJECT.md alapján. Ez TDD RED lépés, implementációt még ne írj.
+>A "stage_two/quiz.py"-ban majd lesz egy "calculate_weighted_score([kérdések], [eredmények])" függvény, ahol az eredmények ugyanolyan sorrendben lévő True/False értékek, mint a kérdések. A függvény három számot ad vissza: megszerzett pont, maximális pont, százalék egészre kerekítve.
+>Súlyok: "easy" = 1, "medium" = 2, "hard" = 3.
+>A teszteket a "stage_two/tests/test_quiz.py"-ba írd, egy új unittest.TestCase osztályba. A meglévő teszteket ne módosítsd.
+>Tesztesetek:
+>mindhárom nehézségi szint helyes válasza a saját súlyát adja
+>a rossz válasz 0 pontot ér
+>a maximális pont az összes kérdés súlyának összege, a válaszoktól függetlenül
+>a feladatleírás példája: 7 pont 10-ből = 70%
+>kerekítés: a pontosan feles százalék felfelé kerekedjen (pl. 1 pont 8-ból = 12.5% legyen 13%, ne 12), mert a Python round() függvénye itt lefelé kerekítene
+>A tesztek most bukjanak el, mert az implementáció még nincs meg. Git parancsot ne futtass. A válaszod végén sorold fel, milyen teszteket írtál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>A teszteket az új TestCalculateWeightedScore osztályba írtam a test_quiz.py fájlban; implementációt nem módosítottam.
+>
+>Ellenőrzés: a 21 tesztből 16 meglévő sikeres, az 5 új teszt pedig a várt okból bukik: a quiz.calculate_weighted_score még nincs meg. A fájl szintaktikai ellenőrzése hibátlan.
+>
+>Javaslat a Green lépéshez: a százalék félértékes kerekítését külön, felfelé kerekítő logikával valósítsd meg; a Python round() nem felel meg ennek.
+>
+>Megírt tesztek:
+>
+>Helyes válaszok súlya easy, medium és hard szinten
+>Hibás válaszok nulla pontot érnek
+>A maximális pontszám nem függ a válaszoktól
+>A 7/10 példa 70%-ot ad
+>Az 1/8 = 12,5% érték 13%-ra kerekül
+
+**Commit:** 
+"Stage 2 RED (Copilot): weighted score with difficulty weights and percentage"
