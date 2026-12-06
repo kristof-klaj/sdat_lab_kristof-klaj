@@ -1026,3 +1026,776 @@ tests/test_round_rules.py::TestNextRoundWeights::test_ten_seconds_increases_weig
 tests/test_round_rules.py::TestNextRoundWeights::test_wrong_and_slow_answer_increases_weight_only_once PASSED [100%]
 
 =================== 44 passed, 96 subtests passed in 0.09s ====================
+
+===== [RED] 6. mérföldkő: több kör, újrajátszás, kérdéskészlet és súlyok körről körre (Copilot változat) — 2026-12-06 18:57 =====
+--- unittest:
+test_loads_question_text_options_answer_and_difficulty (tests.test_question_loader.TestLoadValidQuestionData.test_loads_question_text_options_answer_and_difficulty) ... ok
+test_correct_answer_must_be_an_option_label (tests.test_question_loader.TestRejectInvalidQuestionData.test_correct_answer_must_be_an_option_label) ... ok
+test_difficulty_must_be_supported (tests.test_question_loader.TestRejectInvalidQuestionData.test_difficulty_must_be_supported) ... ok
+test_each_required_question_field_is_required (tests.test_question_loader.TestRejectInvalidQuestionData.test_each_required_question_field_is_required) ... ok
+test_empty_or_whitespace_question_text_is_rejected (tests.test_question_loader.TestRejectInvalidQuestionData.test_empty_or_whitespace_question_text_is_rejected) ... ok
+test_fewer_than_five_questions_are_rejected (tests.test_question_loader.TestRejectInvalidQuestionData.test_fewer_than_five_questions_are_rejected) ... ok
+test_invalid_json_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_invalid_json_raises_question_data_error) ... ok
+test_missing_file_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_missing_file_raises_question_data_error) ... ok
+test_one_invalid_question_is_not_silently_skipped (tests.test_question_loader.TestRejectInvalidQuestionData.test_one_invalid_question_is_not_silently_skipped) ... ok
+test_option_text_must_not_be_empty_or_whitespace (tests.test_question_loader.TestRejectInvalidQuestionData.test_option_text_must_not_be_empty_or_whitespace) ... ok
+test_options_must_have_exactly_four_entries (tests.test_question_loader.TestRejectInvalidQuestionData.test_options_must_have_exactly_four_entries) ... ok
+test_options_must_use_exactly_a_through_d_labels (tests.test_question_loader.TestRejectInvalidQuestionData.test_options_must_use_exactly_a_through_d_labels) ... ok
+test_unreadable_directory_path_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_unreadable_directory_path_raises_question_data_error) ... ok
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_correct_answers_earn_each_difficulty_weight (tests.test_quiz.TestCalculateWeightedScore.test_correct_answers_earn_each_difficulty_weight) ... ok
+test_example_score_is_seven_out_of_ten_or_seventy_percent (tests.test_quiz.TestCalculateWeightedScore.test_example_score_is_seven_out_of_ten_or_seventy_percent) ... ok
+test_half_percentage_rounds_up (tests.test_quiz.TestCalculateWeightedScore.test_half_percentage_rounds_up) ... ok
+test_incorrect_answers_earn_no_points (tests.test_quiz.TestCalculateWeightedScore.test_incorrect_answers_earn_no_points) ... ok
+test_maximum_score_is_independent_of_answers (tests.test_quiz.TestCalculateWeightedScore.test_maximum_score_is_independent_of_answers) ... ok
+test_declining_after_the_first_round_finishes_the_game (tests.test_quiz.TestPlayGame.test_declining_after_the_first_round_finishes_the_game) ... ERROR
+test_missed_question_returns_to_base_weight_and_retired_question_stays_out (tests.test_quiz.TestPlayGame.test_missed_question_returns_to_base_weight_and_retired_question_stays_out) ... ERROR
+test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) ... 
+  test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='n') ... ERROR
+  test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='') ... ERROR
+  test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='x') ... ERROR
+test_second_round_omits_fast_correct_question_and_uses_increased_weights (tests.test_quiz.TestPlayGame.test_second_round_omits_fast_correct_question_and_uses_increased_weights) ... ERROR
+test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) ... 
+  test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='y') ... ERROR
+  test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer=' Y ') ... ERROR
+  test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='yes') ... ERROR
+  test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='YES') ... ERROR
+test_clock_starts_after_choices_and_stops_immediately_after_input (tests.test_quiz.TestPlayRoundClockOrdering.test_clock_starts_after_choices_and_stops_immediately_after_input) ... ok
+test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayRoundFeedback.test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer) ... ok
+test_play_round_treats_invalid_answers_as_incorrect_without_reasking (tests.test_quiz.TestPlayRoundFeedback.test_play_round_treats_invalid_answers_as_incorrect_without_reasking) ... ok
+test_play_round_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayRoundFeedback.test_play_round_with_all_correct_answers_shows_full_score) ... ok
+test_play_round_with_all_incorrect_answers_reveals_each_correct_choice (tests.test_quiz.TestPlayRoundFeedback.test_play_round_with_all_incorrect_answers_reveals_each_correct_choice) ... ok
+test_round_uses_shuffled_order_and_each_questions_weight (tests.test_quiz.TestPlayRoundQuestionOrder.test_round_uses_shuffled_order_and_each_questions_weight) ... ok
+test_records_elapsed_time_and_correctness_for_all_answer_kinds (tests.test_quiz.TestPlayRoundResponseTiming.test_records_elapsed_time_and_correctness_for_all_answer_kinds) ... ok
+test_round_summary_uses_the_supplied_weights (tests.test_quiz.TestPlayRoundWeightedResults.test_round_summary_uses_the_supplied_weights) ... ok
+test_file_backed_game_runs_one_round_then_exits_when_player_declines (tests.test_quiz.TestRunQuizFromFile.test_file_backed_game_runs_one_round_then_exits_when_player_declines) ... ERROR
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+test_calculate_weighted_score_defaults_to_difficulty_weights (tests.test_quiz.TestWeightedScoreOverrides.test_calculate_weighted_score_defaults_to_difficulty_weights) ... ok
+test_calculate_weighted_score_uses_custom_question_weights (tests.test_quiz.TestWeightedScoreOverrides.test_calculate_weighted_score_uses_custom_question_weights) ... ok
+test_average_includes_incorrect_responses (tests.test_round_rules.TestAverageResponseTime.test_average_includes_incorrect_responses) ... ok
+test_only_correct_answers_strictly_faster_than_average_are_fast (tests.test_round_rules.TestFastCorrectQuestions.test_only_correct_answers_strictly_faster_than_average_are_fast) ... ok
+test_eight_questions_can_drop_two_fast_correct_questions (tests.test_round_rules.TestNextQuestionPool.test_eight_questions_can_drop_two_fast_correct_questions) ... ok
+test_five_questions_keep_all_questions (tests.test_round_rules.TestNextQuestionPool.test_five_questions_keep_all_questions) ... ok
+test_six_questions_can_drop_one_fast_correct_question (tests.test_round_rules.TestNextQuestionPool.test_six_questions_can_drop_one_fast_correct_question) ... ok
+test_six_questions_drop_only_the_first_of_two_fast_correct_questions (tests.test_round_rules.TestNextQuestionPool.test_six_questions_drop_only_the_first_of_two_fast_correct_questions) ... ok
+test_correct_fast_answers_keep_their_difficulty_weights (tests.test_round_rules.TestNextRoundWeights.test_correct_fast_answers_keep_their_difficulty_weights) ... ok
+test_incorrect_answers_increase_each_base_weight_by_one (tests.test_round_rules.TestNextRoundWeights.test_incorrect_answers_increase_each_base_weight_by_one) ... ok
+test_ten_seconds_increases_weight_but_nine_point_nine_does_not (tests.test_round_rules.TestNextRoundWeights.test_ten_seconds_increases_weight_but_nine_point_nine_does_not) ... ok
+test_wrong_and_slow_answer_increases_weight_only_once (tests.test_round_rules.TestNextRoundWeights.test_wrong_and_slow_answer_increases_weight_only_once) ... ok
+
+======================================================================
+ERROR: test_declining_after_the_first_round_finishes_the_game (tests.test_quiz.TestPlayGame.test_declining_after_the_first_round_finishes_the_game)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 402, in test_declining_after_the_first_round_finishes_the_game
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS, answers, [1] * len(SAMPLE_QUESTIONS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_missed_question_returns_to_base_weight_and_retired_question_stays_out (tests.test_quiz.TestPlayGame.test_missed_question_returns_to_base_weight_and_retired_question_stays_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 547, in test_missed_question_returns_to_base_weight_and_retired_question_stays_out
+    results, output, _ = self._play_game(questions, answers, durations)
+                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 477, in test_n_empty_and_other_answers_finish_after_one_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * len(SAMPLE_QUESTIONS),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 477, in test_n_empty_and_other_answers_finish_after_one_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * len(SAMPLE_QUESTIONS),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) (replay_answer='x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 477, in test_n_empty_and_other_answers_finish_after_one_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * len(SAMPLE_QUESTIONS),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_second_round_omits_fast_correct_question_and_uses_increased_weights (tests.test_quiz.TestPlayGame.test_second_round_omits_fast_correct_question_and_uses_increased_weights)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 507, in test_second_round_omits_fast_correct_question_and_uses_increased_weights
+    results, output, _ = self._play_game(questions, answers, durations)
+                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='y')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 427, in test_y_and_yes_variants_start_another_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * (2 * len(SAMPLE_QUESTIONS)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer=' Y ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 427, in test_y_and_yes_variants_start_another_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * (2 * len(SAMPLE_QUESTIONS)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='yes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 427, in test_y_and_yes_variants_start_another_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * (2 * len(SAMPLE_QUESTIONS)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) (replay_answer='YES')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 427, in test_y_and_yes_variants_start_another_round
+    results, output, input_fn = self._play_game(
+                                ~~~~~~~~~~~~~~~^
+        SAMPLE_QUESTIONS,
+        ^^^^^^^^^^^^^^^^^
+        answers,
+        ^^^^^^^^
+        [1] * (2 * len(SAMPLE_QUESTIONS)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 388, in _play_game
+    results = quiz.play_game(
+              ^^^^^^^^^^^^^^
+AttributeError: module 'quiz' has no attribute 'play_game'
+
+======================================================================
+ERROR: test_file_backed_game_runs_one_round_then_exits_when_player_declines (tests.test_quiz.TestRunQuizFromFile.test_file_backed_game_runs_one_round_then_exits_when_player_declines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three\tests\test_quiz.py", line 579, in test_file_backed_game_runs_one_round_then_exits_when_player_declines
+    quiz.run_quiz_from_file(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        str(file_path),
+        ^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        lambda questions: None,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: run_quiz_from_file() takes from 1 to 3 positional arguments but 5 were given
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.031s
+
+FAILED (errors=11)
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three
+plugins: anyio-4.16.0
+collecting ... collected 49 items
+
+tests/test_question_loader.py::TestLoadValidQuestionData::test_loads_question_text_options_answer_and_difficulty PASSED [  2%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_correct_answer_must_be_an_option_label PASSED [  4%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_difficulty_must_be_supported 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_difficulty_must_be_supported PASSED [  6%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_each_required_question_field_is_required 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_each_required_question_field_is_required PASSED [  8%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_empty_or_whitespace_question_text_is_rejected 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_empty_or_whitespace_question_text_is_rejected PASSED [ 10%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_fewer_than_five_questions_are_rejected PASSED [ 12%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_invalid_json_raises_question_data_error PASSED [ 14%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_missing_file_raises_question_data_error PASSED [ 16%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_one_invalid_question_is_not_silently_skipped PASSED [ 18%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_option_text_must_not_be_empty_or_whitespace 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_option_text_must_not_be_empty_or_whitespace PASSED [ 20%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_have_exactly_four_entries 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_have_exactly_four_entries PASSED [ 22%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_use_exactly_a_through_d_labels PASSED [ 24%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_unreadable_directory_path_raises_question_data_error PASSED [ 26%]
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [ 28%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 30%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 32%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 34%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 36%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_correct_answers_earn_each_difficulty_weight PASSED [ 38%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_example_score_is_seven_out_of_ten_or_seventy_percent PASSED [ 40%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_half_percentage_rounds_up PASSED [ 42%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_incorrect_answers_earn_no_points PASSED [ 44%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_maximum_score_is_independent_of_answers PASSED [ 46%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer PASSED [ 48%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_treats_invalid_answers_as_incorrect_without_reasking PASSED [ 51%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_with_all_correct_answers_shows_full_score PASSED [ 53%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_with_all_incorrect_answers_reveals_each_correct_choice PASSED [ 55%]
+tests/test_quiz.py::TestPlayGame::test_declining_after_the_first_round_finishes_the_game FAILED [ 57%]
+tests/test_quiz.py::TestPlayGame::test_missed_question_returns_to_base_weight_and_retired_question_stays_out FAILED [ 59%]
+tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round 
+tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round PASSED [ 61%]
+tests/test_quiz.py::TestPlayGame::test_second_round_omits_fast_correct_question_and_uses_increased_weights FAILED [ 63%]
+tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round 
+tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round PASSED [ 65%]
+tests/test_quiz.py::TestRunQuizFromFile::test_file_backed_game_runs_one_round_then_exits_when_player_declines FAILED [ 67%]
+tests/test_quiz.py::TestPlayRoundQuestionOrder::test_round_uses_shuffled_order_and_each_questions_weight PASSED [ 69%]
+tests/test_quiz.py::TestPlayRoundResponseTiming::test_records_elapsed_time_and_correctness_for_all_answer_kinds PASSED [ 71%]
+tests/test_quiz.py::TestPlayRoundClockOrdering::test_clock_starts_after_choices_and_stops_immediately_after_input PASSED [ 73%]
+tests/test_quiz.py::TestPlayRoundWeightedResults::test_round_summary_uses_the_supplied_weights PASSED [ 75%]
+tests/test_quiz.py::TestWeightedScoreOverrides::test_calculate_weighted_score_defaults_to_difficulty_weights PASSED [ 77%]
+tests/test_quiz.py::TestWeightedScoreOverrides::test_calculate_weighted_score_uses_custom_question_weights PASSED [ 79%]
+tests/test_round_rules.py::TestAverageResponseTime::test_average_includes_incorrect_responses PASSED [ 81%]
+tests/test_round_rules.py::TestFastCorrectQuestions::test_only_correct_answers_strictly_faster_than_average_are_fast PASSED [ 83%]
+tests/test_round_rules.py::TestNextQuestionPool::test_eight_questions_can_drop_two_fast_correct_questions PASSED [ 85%]
+tests/test_round_rules.py::TestNextQuestionPool::test_five_questions_keep_all_questions PASSED [ 87%]
+tests/test_round_rules.py::TestNextQuestionPool::test_six_questions_can_drop_one_fast_correct_question PASSED [ 89%]
+tests/test_round_rules.py::TestNextQuestionPool::test_six_questions_drop_only_the_first_of_two_fast_correct_questions PASSED [ 91%]
+tests/test_round_rules.py::TestNextRoundWeights::test_correct_fast_answers_keep_their_difficulty_weights PASSED [ 93%]
+tests/test_round_rules.py::TestNextRoundWeights::test_incorrect_answers_increase_each_base_weight_by_one PASSED [ 95%]
+tests/test_round_rules.py::TestNextRoundWeights::test_ten_seconds_increases_weight_but_nine_point_nine_does_not PASSED [ 97%]
+tests/test_round_rules.py::TestNextRoundWeights::test_wrong_and_slow_answer_increases_weight_only_once PASSED [100%]
+
+================================== FAILURES ===================================
+_____ TestPlayGame.test_declining_after_the_first_round_finishes_the_game _____
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_declining_after_the_first_round_finishes_the_game>
+
+    def test_declining_after_the_first_round_finishes_the_game(self):
+        answers = [
+            question["correct_answer"] for question in SAMPLE_QUESTIONS
+        ] + ["n"]
+    
+>       results, output, input_fn = self._play_game(
+            SAMPLE_QUESTIONS, answers, [1] * len(SAMPLE_QUESTIONS)
+        )
+
+tests\test_quiz.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_declining_after_the_first_round_finishes_the_game>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'n'], durations = [1, 1, 1, 1, 1]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_missed_question_returns_to_base_weight_and_retired_question_stays_out _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_missed_question_returns_to_base_weight_and_retired_question_stays_out>
+
+    def test_missed_question_returns_to_base_weight_and_retired_question_stays_out(self):
+        questions = SAMPLE_QUESTIONS + [_make_sample_question(6, "A", "hard")]
+        first_round_answers = [
+            "A",
+            questions[1]["correct_answer"],
+            *[question["correct_answer"] for question in questions[2:]],
+        ]
+        later_questions = [questions[0], *questions[2:]]
+        answers = first_round_answers + ["y"]
+        answers += [
+            question["correct_answer"] for question in later_questions
+        ] + ["y"]
+        answers += [
+            question["correct_answer"] for question in later_questions
+        ] + ["n"]
+        durations = (
+            [10, 1, 10, 10, 10, 10]
+            + [1, 10, 10, 10, 10]
+            + [1, 1, 1, 1, 1]
+        )
+    
+>       results, output, _ = self._play_game(questions, answers, durations)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_quiz.py:547: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_missed_question_returns_to_base_weight_and_retired_question_stays_out>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...tion 6', 'C': 'Option C for question 6', 'D': 'Option D for question 6'}, 'correct_answer': 'A', 'difficulty': 'hard'}]
+answer_values = ['A', 'C', 'D', 'A', 'B', 'A', ...]
+durations = [10, 1, 10, 10, 10, 10, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round (replay_answer='n') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+
+    def test_n_empty_and_other_answers_finish_after_one_round(self):
+        for replay_answer in ("n", "", "x"):
+            with self.subTest(replay_answer=replay_answer):
+                answers = [
+                    question["correct_answer"]
+                    for question in SAMPLE_QUESTIONS
+                ] + [replay_answer]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * len(SAMPLE_QUESTIONS),
+                )
+
+tests\test_quiz.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'n'], durations = [1, 1, 1, 1, 1]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round (replay_answer='') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+
+    def test_n_empty_and_other_answers_finish_after_one_round(self):
+        for replay_answer in ("n", "", "x"):
+            with self.subTest(replay_answer=replay_answer):
+                answers = [
+                    question["correct_answer"]
+                    for question in SAMPLE_QUESTIONS
+                ] + [replay_answer]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * len(SAMPLE_QUESTIONS),
+                )
+
+tests\test_quiz.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', ''], durations = [1, 1, 1, 1, 1]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round (replay_answer='x') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+
+    def test_n_empty_and_other_answers_finish_after_one_round(self):
+        for replay_answer in ("n", "", "x"):
+            with self.subTest(replay_answer=replay_answer):
+                answers = [
+                    question["correct_answer"]
+                    for question in SAMPLE_QUESTIONS
+                ] + [replay_answer]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * len(SAMPLE_QUESTIONS),
+                )
+
+tests\test_quiz.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_n_empty_and_other_answers_finish_after_one_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'x'], durations = [1, 1, 1, 1, 1]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_second_round_omits_fast_correct_question_and_uses_increased_weights _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_second_round_omits_fast_correct_question_and_uses_increased_weights>
+
+    def test_second_round_omits_fast_correct_question_and_uses_increased_weights(self):
+        questions = SAMPLE_QUESTIONS + [_make_sample_question(6, "A", "hard")]
+        first_round_answers = [
+            questions[0]["correct_answer"],
+            "A",
+            *[question["correct_answer"] for question in questions[2:]],
+        ]
+        second_round_questions = questions[1:]
+        answers = first_round_answers + ["y"]
+        answers += [
+            question["correct_answer"] for question in second_round_questions
+        ] + ["n"]
+        durations = [1, 11, 11, 11, 11, 11] + [1] * 5
+    
+>       results, output, _ = self._play_game(questions, answers, durations)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_quiz.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_second_round_omits_fast_correct_question_and_uses_increased_weights>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...tion 6', 'C': 'Option C for question 6', 'D': 'Option D for question 6'}, 'correct_answer': 'A', 'difficulty': 'hard'}]
+answer_values = ['B', 'A', 'D', 'A', 'B', 'A', ...]
+durations = [1, 11, 11, 11, 11, 11, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_y_and_yes_variants_start_another_round (replay_answer='y') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+
+    def test_y_and_yes_variants_start_another_round(self):
+        for replay_answer in ("y", " Y ", "yes", "YES"):
+            with self.subTest(replay_answer=replay_answer):
+                correct_answers = [
+                    question["correct_answer"] for question in SAMPLE_QUESTIONS
+                ]
+                answers = correct_answers + [replay_answer]
+                answers += correct_answers + ["n"]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * (2 * len(SAMPLE_QUESTIONS)),
+                )
+
+tests\test_quiz.py:427: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'y', ...]
+durations = [1, 1, 1, 1, 1, 1, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_y_and_yes_variants_start_another_round (replay_answer=' Y ') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+
+    def test_y_and_yes_variants_start_another_round(self):
+        for replay_answer in ("y", " Y ", "yes", "YES"):
+            with self.subTest(replay_answer=replay_answer):
+                correct_answers = [
+                    question["correct_answer"] for question in SAMPLE_QUESTIONS
+                ]
+                answers = correct_answers + [replay_answer]
+                answers += correct_answers + ["n"]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * (2 * len(SAMPLE_QUESTIONS)),
+                )
+
+tests\test_quiz.py:427: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', ' Y ', ...]
+durations = [1, 1, 1, 1, 1, 1, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_y_and_yes_variants_start_another_round (replay_answer='yes') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+
+    def test_y_and_yes_variants_start_another_round(self):
+        for replay_answer in ("y", " Y ", "yes", "YES"):
+            with self.subTest(replay_answer=replay_answer):
+                correct_answers = [
+                    question["correct_answer"] for question in SAMPLE_QUESTIONS
+                ]
+                answers = correct_answers + [replay_answer]
+                answers += correct_answers + ["n"]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * (2 * len(SAMPLE_QUESTIONS)),
+                )
+
+tests\test_quiz.py:427: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'yes', ...]
+durations = [1, 1, 1, 1, 1, 1, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestPlayGame.test_y_and_yes_variants_start_another_round (replay_answer='YES') _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+
+    def test_y_and_yes_variants_start_another_round(self):
+        for replay_answer in ("y", " Y ", "yes", "YES"):
+            with self.subTest(replay_answer=replay_answer):
+                correct_answers = [
+                    question["correct_answer"] for question in SAMPLE_QUESTIONS
+                ]
+                answers = correct_answers + [replay_answer]
+                answers += correct_answers + ["n"]
+    
+>               results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * (2 * len(SAMPLE_QUESTIONS)),
+                )
+
+tests\test_quiz.py:427: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_quiz.TestPlayGame testMethod=test_y_and_yes_variants_start_another_round>
+questions = [{'question': 'Question 1?', 'options': {'A': 'Option A for question 1', 'B': 'Option B for question 1', 'C': 'Option ...on 5', 'C': 'Option C for question 5', 'D': 'Option D for question 5'}, 'correct_answer': 'B', 'difficulty': 'medium'}]
+answer_values = ['B', 'C', 'D', 'A', 'B', 'YES', ...]
+durations = [1, 1, 1, 1, 1, 1, ...]
+
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+>       results = quiz.play_game(
+                  ^^^^^^^^^^^^^^
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+E       AttributeError: module 'quiz' has no attribute 'play_game'
+
+tests\test_quiz.py:388: AttributeError
+_ TestRunQuizFromFile.test_file_backed_game_runs_one_round_then_exits_when_player_declines _
+
+self = <tests.test_quiz.TestRunQuizFromFile testMethod=test_file_backed_game_runs_one_round_then_exits_when_player_declines>
+
+    def test_file_backed_game_runs_one_round_then_exits_when_player_declines(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            file_path = Path(temporary_directory) / "questions.json"
+            file_path.write_text(
+                json.dumps({"questions": SAMPLE_QUESTIONS}), encoding="utf-8"
+            )
+            answers = Mock(side_effect=["B", "C", "A", "A", "B", "n"])
+            output = []
+    
+>           quiz.run_quiz_from_file(
+                str(file_path),
+                answers,
+                output.append,
+                _clock_for_durations([1] * len(SAMPLE_QUESTIONS)),
+                lambda questions: None,
+            )
+E           TypeError: run_quiz_from_file() takes from 1 to 3 positional arguments but 5 were given
+
+tests\test_quiz.py:579: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_quiz.py::TestPlayGame::test_declining_after_the_first_round_finishes_the_game
+FAILED tests/test_quiz.py::TestPlayGame::test_missed_question_returns_to_base_weight_and_retired_question_stays_out
+SUBFAILED(replay_answer='n') tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round
+SUBFAILED(replay_answer='') tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round
+SUBFAILED(replay_answer='x') tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round
+FAILED tests/test_quiz.py::TestPlayGame::test_second_round_omits_fast_correct_question_and_uses_increased_weights
+SUBFAILED(replay_answer='y') tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round
+SUBFAILED(replay_answer=' Y ') tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round
+SUBFAILED(replay_answer='yes') tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round
+SUBFAILED(replay_answer='YES') tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round
+FAILED tests/test_quiz.py::TestRunQuizFromFile::test_file_backed_game_runs_one_round_then_exits_when_player_declines
+============== 11 failed, 45 passed, 96 subtests passed in 0.24s ==============

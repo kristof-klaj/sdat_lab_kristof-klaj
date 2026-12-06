@@ -465,3 +465,36 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 3 GREEN (Copilot): play a shuffled, timed round scored with round weights"
+
+---
+## 20. – 2026-12-06 – Stage 3 / [RED] 6. mérföldkő: play_game (újrajátszás, kérdéskészlet és súlyok körről körre), play_quiz tesztjei play_round-ra átírva
+
+**Prompt:**
+>Most jön a Stage 3 utolsó TDD ciklusa a QUIZ_PROJECT.md alapján, a 6. mérföldkő (Replay flow). Ez TDD RED lépés, a "stage_three/quiz.py"-hoz még ne nyúlj, csak a "stage_three/tests/test_quiz.py"-t módosítsd.
+>Új függvény lesz a "quiz.py"-ban: "play_game([kérdések], input_fn, output_fn, clock_fn, shuffle_fn)". Egyszer kiírja a "Welcome to the quiz!" sort, minden kör elején a "Round [N]" sort, lejátssza a kört a "play_round"-dal, utána megkérdezi: "Play again? (y/n): ". Csak az "y" és a "yes" jelent igent (kis- és nagybetű, szóköz nem számít), minden más, az üres válasz is, befejezi a játékot, és ekkor kiírja: "Thanks for playing!". Az első kör az összes kérdéssel és az alap súlyokkal megy, a további körök a "round_rules.next_question_pool" és "round_rules.next_round_weights" eredményével. Visszatérési érték: a körök "QuestionResult" listái egy listában.
+>Tesztesetek, hamis órával és a sorrendet nem változtató keverővel:
+>
+>ha a játékos az első kör után nemet mond, egy kör van, a "Play again? (y/n): " egyszer jelenik meg, a "Welcome to the quiz!" egyszer, a végén "Thanks for playing!"
+>az "y", " Y ", "yes", "YES" új kört indít, az "n", "", "x" befejezi a játékot
+>6 kérdés, 2 kör: az első körben gyorsan és helyesen megválaszolt kérdés kimarad a második körből, és a második kör súlyozott pontszáma a megnövelt súlyokkal számol (rossz válasz és legalább 10 mp-es válasz + 1)
+>3 kör: egy kérdés, amit az 1. körben elrontott, de a 2. körben gyorsan és helyesen megválaszolt, a 3. körben újra az alap súlyával számít, és a kimaradt kérdés később sem jön vissza
+>"play_round": a keverő tényleg megváltoztatja a sorrendet és a súlyok kérdésenként eltérnek, a súlyozott pontszám a kevert sorrendű kérdésekhez tartozó súlyokkal számol
+>Módosítások a meglévő teszteken:
+>a "play_quiz"-t a GREEN lépésben töröljük, ezért a "TestPlayQuiz" tesztjei a "play_round"-ot hívják a sorrendet nem változtató keverővel, hamis órával és alap súlyokkal, a visszajelzések ellenőrzése maradjon meg, a "Welcome to the quiz!" ellenőrzése pedig kerüljön a "play_game" tesztjeibe
+>a "TestRunQuizFromFile" teszt a "run_quiz_from_file([fájl útvonala], input_fn, output_fn, clock_fn, shuffle_fn)" hívással egy kört játsszon, utána nemet mondjon
+>Mindenhol "import quiz" és "quiz.[függvény]" formát használj. A tesztekben az időket úgy add meg, hogy a kör átlaga és a 10 mp-es határ szerint pontosan az elvárt eredmény jöjjön ki, és a válaszod végén írd le kérdésenként az időket és az átlagot a 2 és 3 körös tesztekhez.
+>A tesztek most bukjanak el. Git parancsot ne futtass. A válaszod végén sorold fel, mit módosítottál és milyen új teszteket írtál. Ha van javaslatod mondd.
+
+**Copilot válasza:**
+>A RED lépés elkészült: csak a test_quiz.py változott. A korábbi visszajelzési tesztek most play_round-ot hívják; új tesztek fedik le a replay-válaszokat, a két- és háromkörös adaptív kérdés/súly folyamatot, a kevert sorrendhez rendelt kérdéssúlyokat és az új fájlból indítási hívást.
+>
+>RED eredmény: python -m unittest -v — 11 hiba; python -m pytest -v tests — 11 bukás. Ezek a várt API-hiányokból erednek: nincs még play_game, a run_quiz_from_file pedig még csak 1–3 argumentumot fogad. A többi teszt zöld.
+>
+>Idők és körátlagok:
+>
+>2 kör: 1. kör: Q1 = 1 mp, Q2–Q6 = 11 mp; átlag 9,33 mp. 2. kör: Q2–Q6 egyenként 1 mp; átlag 1 mp.
+>3 kör: 1. kör: Q1 = 10 mp, Q2 = 1 mp, Q3–Q6 = 10 mp; átlag 8,5 mp. 2. kör: Q1 = 1 mp, Q3–Q6 = 10 mp; átlag 8,2 mp. 3. kör: Q1 és Q3–Q6 egyenként 1 mp; átlag 1 mp.
+>Javaslatom nincs.
+
+**Commit:** 
+"Stage 3 RED (Copilot): replay rounds with updated pool and weights"

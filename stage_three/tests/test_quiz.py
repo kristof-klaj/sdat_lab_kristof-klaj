@@ -28,6 +28,25 @@ SAMPLE_QUESTIONS = [
 ]
 
 
+def _clock_for_durations(durations):
+    clock_values = []
+    current_time = 0
+    for duration in durations:
+        clock_values.extend((current_time, current_time + duration))
+        current_time += duration
+    clock_iterator = iter(clock_values)
+    return lambda: next(clock_iterator)
+
+
+def _base_weights(questions):
+    return {
+        question["question"]: round_rules.DIFFICULTY_WEIGHTS[
+            question["difficulty"]
+        ]
+        for question in questions
+    }
+
+
 class TestAnswerValidation(unittest.TestCase):
     def test_correct_answer_ignores_case_and_surrounding_spaces(self):
         for correct_answer in "ABCD":
@@ -163,8 +182,8 @@ class TestCalculateWeightedScore(unittest.TestCase):
         self.assertEqual(result, (1, 8, 13))
 
 
-class TestPlayQuiz(unittest.TestCase):
-    def _play_quiz_with_answers(self, answer_values):
+class TestPlayRoundFeedback(unittest.TestCase):
+    def _play_round_with_answers(self, answer_values):
         events = []
         answer_iterator = iter(answer_values)
 
@@ -173,19 +192,22 @@ class TestPlayQuiz(unittest.TestCase):
             return next(answer_iterator)
 
         answers = Mock(side_effect=provide_answer)
-        result = quiz.play_quiz(
+        results = quiz.play_round(
             questions=SAMPLE_QUESTIONS,
+            weights=_base_weights(SAMPLE_QUESTIONS),
             input_fn=answers,
             output_fn=lambda text: events.append(("output", text)),
+            clock_fn=_clock_for_durations([1] * len(SAMPLE_QUESTIONS)),
+            shuffle_fn=lambda questions: None,
         )
-        return result, events, answers
+        return results, events, answers
 
-    def test_play_quiz_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
+    def test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer(self):
         answer_values = [" b ", "X", "", "A", " b "]
         expected_reactions = ["correct", "invalid", "invalid", "correct", "correct"]
-        result, events, answers = self._play_quiz_with_answers(answer_values)
+        results, events, answers = self._play_round_with_answers(answer_values)
 
-        expected_events = [("output", "Welcome to the quiz!")]
+        expected_events = []
         for number, (question, reaction) in enumerate(
             zip(SAMPLE_QUESTIONS, expected_reactions), start=1
         ):
@@ -225,15 +247,20 @@ class TestPlayQuiz(unittest.TestCase):
             ]
         )
 
-        self.assertEqual(result, (3, 5))
+        self.assertEqual(
+            results,
+            [
+                round_rules.QuestionResult(question, correct, 1)
+                for question, correct in zip(
+                    SAMPLE_QUESTIONS, (True, False, False, True, True)
+                )
+            ],
+        )
         self.assertEqual(events, expected_events)
         self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [call.args[0] for call in answers.call_args_list],
             ["Your answer: "] * len(SAMPLE_QUESTIONS),
-        )
-        self.assertEqual(
-            sum(event == ("output", "Welcome to the quiz!") for event in events), 1
         )
         self.assertEqual(
             [event[1] for event in events if event[0] == "output" and event[1].startswith("\nQuestion ")],
@@ -249,12 +276,18 @@ class TestPlayQuiz(unittest.TestCase):
             events[-1], ("output", "Weighted score: 4 out of 9 (44%).")
         )
 
-    def test_play_quiz_treats_invalid_answers_as_incorrect_without_reasking(self):
+    def test_play_round_treats_invalid_answers_as_incorrect_without_reasking(self):
         answer_values = ("", " \t ", "E", "1", "AB")
 
-        result, events, answers = self._play_quiz_with_answers(answer_values)
+        results, events, answers = self._play_round_with_answers(answer_values)
 
-        self.assertEqual(result, (0, len(SAMPLE_QUESTIONS)))
+        self.assertEqual(
+            results,
+            [
+                round_rules.QuestionResult(question, False, 1)
+                for question in SAMPLE_QUESTIONS
+            ],
+        )
         self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [call.args[0] for call in answers.call_args_list],
@@ -284,12 +317,12 @@ class TestPlayQuiz(unittest.TestCase):
         self.assertEqual(events[-2], ("output", f"\nYou scored 0 out of {len(SAMPLE_QUESTIONS)}."))
         self.assertEqual(events[-1], ("output", "Weighted score: 0 out of 9 (0%)."))
 
-    def test_play_quiz_with_all_correct_answers_shows_full_score(self):
+    def test_play_round_with_all_correct_answers_shows_full_score(self):
         answer_values = [question["correct_answer"] for question in SAMPLE_QUESTIONS]
 
-        result, events, answers = self._play_quiz_with_answers(answer_values)
+        results, events, answers = self._play_round_with_answers(answer_values)
 
-        self.assertEqual(result, (len(SAMPLE_QUESTIONS), len(SAMPLE_QUESTIONS)))
+        self.assertTrue(all(result.is_correct for result in results))
         self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [text for kind, text in events if kind == "output"].count("Correct!"),
@@ -314,15 +347,15 @@ class TestPlayQuiz(unittest.TestCase):
             ),
         )
 
-    def test_play_quiz_with_all_incorrect_answers_reveals_each_correct_choice(self):
+    def test_play_round_with_all_incorrect_answers_reveals_each_correct_choice(self):
         answer_values = [
             next(label for label in "ABCD" if label != question["correct_answer"])
             for question in SAMPLE_QUESTIONS
         ]
 
-        result, events, answers = self._play_quiz_with_answers(answer_values)
+        results, events, answers = self._play_round_with_answers(answer_values)
 
-        self.assertEqual(result, (0, len(SAMPLE_QUESTIONS)))
+        self.assertFalse(any(result.is_correct for result in results))
         self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
         self.assertEqual(
             [
@@ -348,18 +381,207 @@ class TestPlayQuiz(unittest.TestCase):
         self.assertEqual(events[-1], ("output", "Weighted score: 0 out of 9 (0%)."))
 
 
+class TestPlayGame(unittest.TestCase):
+    def _play_game(self, questions, answer_values, durations):
+        output = []
+        answers = Mock(side_effect=answer_values)
+        results = quiz.play_game(
+            questions,
+            answers,
+            output.append,
+            _clock_for_durations(durations),
+            lambda questions: None,
+        )
+        return results, output, answers
+
+    def test_declining_after_the_first_round_finishes_the_game(self):
+        answers = [
+            question["correct_answer"] for question in SAMPLE_QUESTIONS
+        ] + ["n"]
+
+        results, output, input_fn = self._play_game(
+            SAMPLE_QUESTIONS, answers, [1] * len(SAMPLE_QUESTIONS)
+        )
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(len(results[0]), len(SAMPLE_QUESTIONS))
+        self.assertEqual(output.count("Welcome to the quiz!"), 1)
+        self.assertEqual(output.count("Round 1"), 1)
+        self.assertEqual(output[-1], "Thanks for playing!")
+        self.assertEqual(
+            [
+                call.args[0] for call in input_fn.call_args_list
+            ].count("Play again? (y/n): "),
+            1,
+        )
+
+    def test_y_and_yes_variants_start_another_round(self):
+        for replay_answer in ("y", " Y ", "yes", "YES"):
+            with self.subTest(replay_answer=replay_answer):
+                correct_answers = [
+                    question["correct_answer"] for question in SAMPLE_QUESTIONS
+                ]
+                answers = correct_answers + [replay_answer]
+                answers += correct_answers + ["n"]
+
+                results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * (2 * len(SAMPLE_QUESTIONS)),
+                )
+
+                self.assertEqual(len(results), 2)
+                self.assertEqual(output.count("Welcome to the quiz!"), 1)
+                self.assertEqual(output.count("Round 1"), 1)
+                self.assertEqual(output.count("Round 2"), 1)
+                self.assertEqual(output[-1], "Thanks for playing!")
+                self.assertLess(
+                    output.index("Welcome to the quiz!"),
+                    output.index("Round 1"),
+                )
+                round_positions = [
+                    index
+                    for index, text in enumerate(output)
+                    if text.startswith("Round ")
+                ]
+                question_positions = [
+                    index
+                    for index, text in enumerate(output)
+                    if text.startswith("\nQuestion 1:")
+                ]
+                self.assertEqual(len(round_positions), len(results))
+                self.assertEqual(len(question_positions), len(results))
+                self.assertTrue(
+                    all(
+                        round_position < question_position
+                        for round_position, question_position in zip(
+                            round_positions, question_positions
+                        )
+                    )
+                )
+                self.assertEqual(
+                    [
+                        call.args[0] for call in input_fn.call_args_list
+                    ].count("Play again? (y/n): "),
+                    2,
+                )
+
+    def test_n_empty_and_other_answers_finish_after_one_round(self):
+        for replay_answer in ("n", "", "x"):
+            with self.subTest(replay_answer=replay_answer):
+                answers = [
+                    question["correct_answer"]
+                    for question in SAMPLE_QUESTIONS
+                ] + [replay_answer]
+
+                results, output, input_fn = self._play_game(
+                    SAMPLE_QUESTIONS,
+                    answers,
+                    [1] * len(SAMPLE_QUESTIONS),
+                )
+
+                self.assertEqual(len(results), 1)
+                self.assertEqual(output.count("Round 1"), 1)
+                self.assertNotIn("Round 2", output)
+                self.assertEqual(output[-1], "Thanks for playing!")
+                self.assertEqual(input_fn.call_count, len(SAMPLE_QUESTIONS) + 1)
+                self.assertEqual(
+                    input_fn.call_args_list[-1].args[0],
+                    "Play again? (y/n): ",
+                )
+
+    def test_second_round_omits_fast_correct_question_and_uses_increased_weights(self):
+        questions = SAMPLE_QUESTIONS + [_make_sample_question(6, "A", "hard")]
+        first_round_answers = [
+            questions[0]["correct_answer"],
+            "A",
+            *[question["correct_answer"] for question in questions[2:]],
+        ]
+        second_round_questions = questions[1:]
+        answers = first_round_answers + ["y"]
+        answers += [
+            question["correct_answer"] for question in second_round_questions
+        ] + ["n"]
+        durations = [1, 11, 11, 11, 11, 11] + [1] * 5
+
+        results, output, _ = self._play_game(questions, answers, durations)
+
+        self.assertEqual(len(results), 2)
+        self.assertEqual(
+            [result.question for result in results[0]], questions
+        )
+        self.assertEqual(
+            [result.question for result in results[1]],
+            second_round_questions,
+        )
+        self.assertEqual(
+            [
+                line
+                for line in output
+                if line.startswith("Weighted score:")
+            ][-1],
+            "Weighted score: 16 out of 16 (100%).",
+        )
+
+    def test_missed_question_returns_to_base_weight_and_retired_question_stays_out(self):
+        questions = SAMPLE_QUESTIONS + [_make_sample_question(6, "A", "hard")]
+        first_round_answers = [
+            "A",
+            questions[1]["correct_answer"],
+            *[question["correct_answer"] for question in questions[2:]],
+        ]
+        later_questions = [questions[0], *questions[2:]]
+        answers = first_round_answers + ["y"]
+        answers += [
+            question["correct_answer"] for question in later_questions
+        ] + ["y"]
+        answers += [
+            question["correct_answer"] for question in later_questions
+        ] + ["n"]
+        durations = (
+            [10, 1, 10, 10, 10, 10]
+            + [1, 10, 10, 10, 10]
+            + [1, 1, 1, 1, 1]
+        )
+
+        results, output, _ = self._play_game(questions, answers, durations)
+
+        self.assertEqual(
+            [len(round_results) for round_results in results], [6, 5, 5]
+        )
+        self.assertEqual(
+            [result.question for result in results[1]],
+            later_questions,
+        )
+        self.assertEqual(
+            [result.question for result in results[2]],
+            later_questions,
+        )
+        weighted_scores = [
+            line for line in output if line.startswith("Weighted score:")
+        ]
+        self.assertEqual(
+            weighted_scores[2],
+            "Weighted score: 14 out of 14 (100%).",
+        )
+
+
 class TestRunQuizFromFile(unittest.TestCase):
-    def test_file_backed_game_presents_questions_once_in_order_and_displays_scores(self):
+    def test_file_backed_game_runs_one_round_then_exits_when_player_declines(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             file_path = Path(temporary_directory) / "questions.json"
             file_path.write_text(
                 json.dumps({"questions": SAMPLE_QUESTIONS}), encoding="utf-8"
             )
-            answers = Mock(side_effect=["B", "C", "A", "A", "B"])
+            answers = Mock(side_effect=["B", "C", "A", "A", "B", "n"])
             output = []
 
             quiz.run_quiz_from_file(
-                str(file_path), answers, output.append
+                str(file_path),
+                answers,
+                output.append,
+                _clock_for_durations([1] * len(SAMPLE_QUESTIONS)),
+                lambda questions: None,
             )
 
         question_prompts = [
@@ -372,24 +594,48 @@ class TestRunQuizFromFile(unittest.TestCase):
                 for number, question in enumerate(SAMPLE_QUESTIONS, start=1)
             ],
         )
-        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS))
+        self.assertEqual(answers.call_count, len(SAMPLE_QUESTIONS) + 1)
         self.assertEqual(
-            output[-2:],
+            output[-3:],
             [
                 "\nYou scored 4 out of 5.",
                 "Weighted score: 6 out of 9 (67%).",
+                "Thanks for playing!",
             ],
+        )
+        self.assertEqual(output.count("Welcome to the quiz!"), 1)
+        self.assertEqual(output.count("Round 1"), 1)
+        self.assertEqual(
+            answers.call_args_list[-1].args[0],
+            "Play again? (y/n): ",
         )
 
 
 class TestPlayRoundQuestionOrder(unittest.TestCase):
-    def test_round_uses_shuffled_order_once_without_mutating_the_question_list(self):
+    def test_round_uses_shuffled_order_and_each_questions_weight(self):
         questions = list(SAMPLE_QUESTIONS)
         original_questions = list(questions)
         shuffled_questions = list(reversed(questions))
         shuffle_calls = []
         output = []
         clock_values = iter([0, 1, 3, 6, 10, 15, 21, 28, 36, 45])
+        weights = {
+            question["question"]: weight
+            for question, weight in zip(questions, (2, 3, 4, 5, 6))
+        }
+        answers = Mock(
+            side_effect=[
+                next(
+                    label
+                    for label in "ABCD"
+                    if label != shuffled_questions[0]["correct_answer"]
+                ),
+                *[
+                    question["correct_answer"]
+                    for question in shuffled_questions[1:]
+                ],
+            ]
+        )
 
         def reverse_in_place(items):
             shuffle_calls.append(items)
@@ -397,8 +643,8 @@ class TestPlayRoundQuestionOrder(unittest.TestCase):
 
         results = quiz.play_round(
             questions,
-            {question["question"]: 1 for question in questions},
-            Mock(side_effect=[q["correct_answer"] for q in shuffled_questions]),
+            weights,
+            answers,
             output.append,
             lambda: next(clock_values),
             reverse_in_place,
@@ -420,8 +666,17 @@ class TestPlayRoundQuestionOrder(unittest.TestCase):
         self.assertEqual(
             results,
             [
-                round_rules.QuestionResult(question, True, elapsed)
-                for question, elapsed in zip(shuffled_questions, (1, 3, 5, 7, 9))
+                round_rules.QuestionResult(question, index != 0, elapsed)
+                for index, (question, elapsed) in enumerate(
+                    zip(shuffled_questions, (1, 3, 5, 7, 9))
+                )
+            ],
+        )
+        self.assertEqual(
+            output[-2:],
+            [
+                "\nYou scored 4 out of 5.",
+                "Weighted score: 14 out of 20 (70%).",
             ],
         )
 
