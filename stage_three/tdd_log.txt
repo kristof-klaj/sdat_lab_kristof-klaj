@@ -1799,3 +1799,129 @@ SUBFAILED(replay_answer='yes') tests/test_quiz.py::TestPlayGame::test_y_and_yes_
 SUBFAILED(replay_answer='YES') tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round
 FAILED tests/test_quiz.py::TestRunQuizFromFile::test_file_backed_game_runs_one_round_then_exits_when_player_declines
 ============== 11 failed, 45 passed, 96 subtests passed in 0.24s ==============
+
+===== [GREEN] 6. mérföldkő: play_game újrajátszással, run_quiz_from_file több körrel, play_quiz törölve (Copilot változat) — 2026-12-06 19:15 =====
+--- unittest:
+test_loads_question_text_options_answer_and_difficulty (tests.test_question_loader.TestLoadValidQuestionData.test_loads_question_text_options_answer_and_difficulty) ... ok
+test_correct_answer_must_be_an_option_label (tests.test_question_loader.TestRejectInvalidQuestionData.test_correct_answer_must_be_an_option_label) ... ok
+test_difficulty_must_be_supported (tests.test_question_loader.TestRejectInvalidQuestionData.test_difficulty_must_be_supported) ... ok
+test_each_required_question_field_is_required (tests.test_question_loader.TestRejectInvalidQuestionData.test_each_required_question_field_is_required) ... ok
+test_empty_or_whitespace_question_text_is_rejected (tests.test_question_loader.TestRejectInvalidQuestionData.test_empty_or_whitespace_question_text_is_rejected) ... ok
+test_fewer_than_five_questions_are_rejected (tests.test_question_loader.TestRejectInvalidQuestionData.test_fewer_than_five_questions_are_rejected) ... ok
+test_invalid_json_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_invalid_json_raises_question_data_error) ... ok
+test_missing_file_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_missing_file_raises_question_data_error) ... ok
+test_one_invalid_question_is_not_silently_skipped (tests.test_question_loader.TestRejectInvalidQuestionData.test_one_invalid_question_is_not_silently_skipped) ... ok
+test_option_text_must_not_be_empty_or_whitespace (tests.test_question_loader.TestRejectInvalidQuestionData.test_option_text_must_not_be_empty_or_whitespace) ... ok
+test_options_must_have_exactly_four_entries (tests.test_question_loader.TestRejectInvalidQuestionData.test_options_must_have_exactly_four_entries) ... ok
+test_options_must_use_exactly_a_through_d_labels (tests.test_question_loader.TestRejectInvalidQuestionData.test_options_must_use_exactly_a_through_d_labels) ... ok
+test_unreadable_directory_path_raises_question_data_error (tests.test_question_loader.TestRejectInvalidQuestionData.test_unreadable_directory_path_raises_question_data_error) ... ok
+test_correct_answer_ignores_case_and_surrounding_spaces (tests.test_quiz.TestAnswerValidation.test_correct_answer_ignores_case_and_surrounding_spaces) ... ok
+test_empty_or_invalid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_empty_or_invalid_answer_is_incorrect) ... ok
+test_other_valid_answer_is_incorrect (tests.test_quiz.TestAnswerValidation.test_other_valid_answer_is_incorrect) ... ok
+test_correct_answers_earn_each_difficulty_weight (tests.test_quiz.TestCalculateWeightedScore.test_correct_answers_earn_each_difficulty_weight) ... ok
+test_example_score_is_seven_out_of_ten_or_seventy_percent (tests.test_quiz.TestCalculateWeightedScore.test_example_score_is_seven_out_of_ten_or_seventy_percent) ... ok
+test_half_percentage_rounds_up (tests.test_quiz.TestCalculateWeightedScore.test_half_percentage_rounds_up) ... ok
+test_incorrect_answers_earn_no_points (tests.test_quiz.TestCalculateWeightedScore.test_incorrect_answers_earn_no_points) ... ok
+test_maximum_score_is_independent_of_answers (tests.test_quiz.TestCalculateWeightedScore.test_maximum_score_is_independent_of_answers) ... ok
+test_declining_after_the_first_round_finishes_the_game (tests.test_quiz.TestPlayGame.test_declining_after_the_first_round_finishes_the_game) ... ok
+test_missed_question_returns_to_base_weight_and_retired_question_stays_out (tests.test_quiz.TestPlayGame.test_missed_question_returns_to_base_weight_and_retired_question_stays_out) ... ok
+test_n_empty_and_other_answers_finish_after_one_round (tests.test_quiz.TestPlayGame.test_n_empty_and_other_answers_finish_after_one_round) ... ok
+test_second_round_omits_fast_correct_question_and_uses_increased_weights (tests.test_quiz.TestPlayGame.test_second_round_omits_fast_correct_question_and_uses_increased_weights) ... ok
+test_y_and_yes_variants_start_another_round (tests.test_quiz.TestPlayGame.test_y_and_yes_variants_start_another_round) ... ok
+test_clock_starts_after_choices_and_stops_immediately_after_input (tests.test_quiz.TestPlayRoundClockOrdering.test_clock_starts_after_choices_and_stops_immediately_after_input) ... ok
+test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer (tests.test_quiz.TestPlayRoundFeedback.test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer) ... ok
+test_play_round_treats_invalid_answers_as_incorrect_without_reasking (tests.test_quiz.TestPlayRoundFeedback.test_play_round_treats_invalid_answers_as_incorrect_without_reasking) ... ok
+test_play_round_with_all_correct_answers_shows_full_score (tests.test_quiz.TestPlayRoundFeedback.test_play_round_with_all_correct_answers_shows_full_score) ... ok
+test_play_round_with_all_incorrect_answers_reveals_each_correct_choice (tests.test_quiz.TestPlayRoundFeedback.test_play_round_with_all_incorrect_answers_reveals_each_correct_choice) ... ok
+test_round_uses_shuffled_order_and_each_questions_weight (tests.test_quiz.TestPlayRoundQuestionOrder.test_round_uses_shuffled_order_and_each_questions_weight) ... ok
+test_records_elapsed_time_and_correctness_for_all_answer_kinds (tests.test_quiz.TestPlayRoundResponseTiming.test_records_elapsed_time_and_correctness_for_all_answer_kinds) ... ok
+test_round_summary_uses_the_supplied_weights (tests.test_quiz.TestPlayRoundWeightedResults.test_round_summary_uses_the_supplied_weights) ... ok
+test_file_backed_game_runs_one_round_then_exits_when_player_declines (tests.test_quiz.TestRunQuizFromFile.test_file_backed_game_runs_one_round_then_exits_when_player_declines) ... ok
+test_calculate_score_handles_no_questions (tests.test_quiz.TestScoreCalculation.test_calculate_score_handles_no_questions) ... ok
+test_calculate_score_returns_correct_and_total_counts (tests.test_quiz.TestScoreCalculation.test_calculate_score_returns_correct_and_total_counts) ... ok
+test_calculate_weighted_score_defaults_to_difficulty_weights (tests.test_quiz.TestWeightedScoreOverrides.test_calculate_weighted_score_defaults_to_difficulty_weights) ... ok
+test_calculate_weighted_score_uses_custom_question_weights (tests.test_quiz.TestWeightedScoreOverrides.test_calculate_weighted_score_uses_custom_question_weights) ... ok
+test_average_includes_incorrect_responses (tests.test_round_rules.TestAverageResponseTime.test_average_includes_incorrect_responses) ... ok
+test_only_correct_answers_strictly_faster_than_average_are_fast (tests.test_round_rules.TestFastCorrectQuestions.test_only_correct_answers_strictly_faster_than_average_are_fast) ... ok
+test_eight_questions_can_drop_two_fast_correct_questions (tests.test_round_rules.TestNextQuestionPool.test_eight_questions_can_drop_two_fast_correct_questions) ... ok
+test_five_questions_keep_all_questions (tests.test_round_rules.TestNextQuestionPool.test_five_questions_keep_all_questions) ... ok
+test_six_questions_can_drop_one_fast_correct_question (tests.test_round_rules.TestNextQuestionPool.test_six_questions_can_drop_one_fast_correct_question) ... ok
+test_six_questions_drop_only_the_first_of_two_fast_correct_questions (tests.test_round_rules.TestNextQuestionPool.test_six_questions_drop_only_the_first_of_two_fast_correct_questions) ... ok
+test_correct_fast_answers_keep_their_difficulty_weights (tests.test_round_rules.TestNextRoundWeights.test_correct_fast_answers_keep_their_difficulty_weights) ... ok
+test_incorrect_answers_increase_each_base_weight_by_one (tests.test_round_rules.TestNextRoundWeights.test_incorrect_answers_increase_each_base_weight_by_one) ... ok
+test_ten_seconds_increases_weight_but_nine_point_nine_does_not (tests.test_round_rules.TestNextRoundWeights.test_ten_seconds_increases_weight_but_nine_point_nine_does_not) ... ok
+test_wrong_and_slow_answer_increases_weight_only_once (tests.test_round_rules.TestNextRoundWeights.test_wrong_and_slow_answer_increases_weight_only_once) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.030s
+
+OK
+--- pytest:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\krist\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\krist\OneDrive\Dokumentumok\egyetem\szoftverfejl_v2\sdat_lab_kristof-klaj\stage_three
+plugins: anyio-4.16.0
+collecting ... collected 49 items
+
+tests/test_question_loader.py::TestLoadValidQuestionData::test_loads_question_text_options_answer_and_difficulty PASSED [  2%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_correct_answer_must_be_an_option_label PASSED [  4%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_difficulty_must_be_supported 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_difficulty_must_be_supported PASSED [  6%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_each_required_question_field_is_required 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_each_required_question_field_is_required PASSED [  8%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_empty_or_whitespace_question_text_is_rejected 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_empty_or_whitespace_question_text_is_rejected PASSED [ 10%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_fewer_than_five_questions_are_rejected PASSED [ 12%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_invalid_json_raises_question_data_error PASSED [ 14%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_missing_file_raises_question_data_error PASSED [ 16%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_one_invalid_question_is_not_silently_skipped PASSED [ 18%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_option_text_must_not_be_empty_or_whitespace 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_option_text_must_not_be_empty_or_whitespace PASSED [ 20%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_have_exactly_four_entries 
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_have_exactly_four_entries PASSED [ 22%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_options_must_use_exactly_a_through_d_labels PASSED [ 24%]
+tests/test_question_loader.py::TestRejectInvalidQuestionData::test_unreadable_directory_path_raises_question_data_error PASSED [ 26%]
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces 
+tests/test_quiz.py::TestAnswerValidation::test_correct_answer_ignores_case_and_surrounding_spaces PASSED [ 28%]
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_empty_or_invalid_answer_is_incorrect PASSED [ 30%]
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect 
+tests/test_quiz.py::TestAnswerValidation::test_other_valid_answer_is_incorrect PASSED [ 32%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_handles_no_questions PASSED [ 34%]
+tests/test_quiz.py::TestScoreCalculation::test_calculate_score_returns_correct_and_total_counts PASSED [ 36%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_correct_answers_earn_each_difficulty_weight PASSED [ 38%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_example_score_is_seven_out_of_ten_or_seventy_percent PASSED [ 40%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_half_percentage_rounds_up PASSED [ 42%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_incorrect_answers_earn_no_points PASSED [ 44%]
+tests/test_quiz.py::TestCalculateWeightedScore::test_maximum_score_is_independent_of_answers PASSED [ 46%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_presents_every_question_once_in_order_with_feedback_after_each_answer PASSED [ 48%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_treats_invalid_answers_as_incorrect_without_reasking PASSED [ 51%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_with_all_correct_answers_shows_full_score PASSED [ 53%]
+tests/test_quiz.py::TestPlayRoundFeedback::test_play_round_with_all_incorrect_answers_reveals_each_correct_choice PASSED [ 55%]
+tests/test_quiz.py::TestPlayGame::test_declining_after_the_first_round_finishes_the_game PASSED [ 57%]
+tests/test_quiz.py::TestPlayGame::test_missed_question_returns_to_base_weight_and_retired_question_stays_out PASSED [ 59%]
+tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round 
+tests/test_quiz.py::TestPlayGame::test_n_empty_and_other_answers_finish_after_one_round PASSED [ 61%]
+tests/test_quiz.py::TestPlayGame::test_second_round_omits_fast_correct_question_and_uses_increased_weights PASSED [ 63%]
+tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round 
+tests/test_quiz.py::TestPlayGame::test_y_and_yes_variants_start_another_round PASSED [ 65%]
+tests/test_quiz.py::TestRunQuizFromFile::test_file_backed_game_runs_one_round_then_exits_when_player_declines PASSED [ 67%]
+tests/test_quiz.py::TestPlayRoundQuestionOrder::test_round_uses_shuffled_order_and_each_questions_weight PASSED [ 69%]
+tests/test_quiz.py::TestPlayRoundResponseTiming::test_records_elapsed_time_and_correctness_for_all_answer_kinds PASSED [ 71%]
+tests/test_quiz.py::TestPlayRoundClockOrdering::test_clock_starts_after_choices_and_stops_immediately_after_input PASSED [ 73%]
+tests/test_quiz.py::TestPlayRoundWeightedResults::test_round_summary_uses_the_supplied_weights PASSED [ 75%]
+tests/test_quiz.py::TestWeightedScoreOverrides::test_calculate_weighted_score_defaults_to_difficulty_weights PASSED [ 77%]
+tests/test_quiz.py::TestWeightedScoreOverrides::test_calculate_weighted_score_uses_custom_question_weights PASSED [ 79%]
+tests/test_round_rules.py::TestAverageResponseTime::test_average_includes_incorrect_responses PASSED [ 81%]
+tests/test_round_rules.py::TestFastCorrectQuestions::test_only_correct_answers_strictly_faster_than_average_are_fast PASSED [ 83%]
+tests/test_round_rules.py::TestNextQuestionPool::test_eight_questions_can_drop_two_fast_correct_questions PASSED [ 85%]
+tests/test_round_rules.py::TestNextQuestionPool::test_five_questions_keep_all_questions PASSED [ 87%]
+tests/test_round_rules.py::TestNextQuestionPool::test_six_questions_can_drop_one_fast_correct_question PASSED [ 89%]
+tests/test_round_rules.py::TestNextQuestionPool::test_six_questions_drop_only_the_first_of_two_fast_correct_questions PASSED [ 91%]
+tests/test_round_rules.py::TestNextRoundWeights::test_correct_fast_answers_keep_their_difficulty_weights PASSED [ 93%]
+tests/test_round_rules.py::TestNextRoundWeights::test_incorrect_answers_increase_each_base_weight_by_one PASSED [ 95%]
+tests/test_round_rules.py::TestNextRoundWeights::test_ten_seconds_increases_weight_but_nine_point_nine_does_not PASSED [ 97%]
+tests/test_round_rules.py::TestNextRoundWeights::test_wrong_and_slow_answer_increases_weight_only_once PASSED [100%]
+
+=================== 49 passed, 103 subtests passed in 0.10s ===================

@@ -498,3 +498,26 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 3 RED (Copilot): replay rounds with updated pool and weights"
+
+---
+## 21. – 2026-12-06 – Stage 3 / [GREEN] 6. mérföldkő: play_game (újrajátszás, kérdéskészlet és súlyok körről körre), play_quiz törölve
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 3 6. mérföldkövéhez. Módosítsd a "stage_three/quiz.py"-t úgy, hogy a "stage_three/tests" összes tesztje átmenjen. A tesztfájlokat ne módosítsd.
+>
+>Írd meg a "play_game([kérdések], input_fn, output_fn, clock_fn, shuffle_fn)" függvényt: egyszer kiírja a "Welcome to the quiz!" sort, minden kör elején a "Round [N]" sort, lejátssza a kört a "play_round"-dal, utána megkérdezi: "Play again? (y/n): ". Csak az "y" és a "yes" jelent igent (kis- és nagybetű, szóköz nem számít), minden más befejezi a játékot, és ekkor kiírja: "Thanks for playing!". Az első kör az összes kérdéssel és a "DIFFICULTY_WEIGHTS" szerinti alap súlyokkal megy, a további körök a "round_rules.next_question_pool" és "round_rules.next_round_weights" eredményével, mindig csak az előző kör eredményéből. A körök "QuestionResult" listáit adja vissza egy listában.
+>A "run_quiz_from_file([fájl útvonala], input_fn, output_fn, clock_fn, shuffle_fn)" töltse be a kérdéseket és a "play_game"-et indítsa.
+>A "play_quiz"-t töröld, mert már nem használja semmi. Így az "_ask_question"-ben az óra kötelező lehet, az opcionális óra és az "assert" sor ne maradjon benne.
+>A modul docstringje Stage 3-ra utaljon. A "main" rész maradjon ugyanígy: a "quiz.py" mappájában lévő "quiz_questions.json"-t töltse be, hibás fájlnál érthető hibaüzenettel, traceback nélkül lépjen ki.
+>A "round_rules.py"-hoz és a "question_loader.py"-hoz ne nyúlj.
+>Csak annyi kódot írj, amennyi a tesztekhez kell. Futtasd le a teszteket a stage_three mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>A quiz.py-ban megírtam a replay-folyamatot és a fájlból indítást, eltávolítottam a play_quiz-t, kötelezővé tettem az órát az _ask_question-ben, és Stage 3-ra frissítettem a modul docstringjét. A round_rules.py-hoz és a tesztekhez nem nyúltam.
+>
+>Mindkét tesztfuttatás zöld: unittest — 49 teszt; pytest — 49 teszt és 103 alteszt.
+>
+>Javaslatom nincs.
+
+**Commit:** 
+"Stage 3 GREEN (Copilot): multi-round game with replay, adaptive pool and weights"

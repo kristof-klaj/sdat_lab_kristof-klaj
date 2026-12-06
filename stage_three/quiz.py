@@ -1,4 +1,4 @@
-"""A file-backed multiple-choice quiz for Stage 2."""
+"""A file-backed multiple-choice quiz engine for Stage 3."""
 
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
@@ -6,6 +6,7 @@ import random
 import time
 
 from question_loader import QuestionDataError, load_questions
+import round_rules
 from round_rules import DIFFICULTY_WEIGHTS, Question, QuestionResult
 
 
@@ -56,17 +57,15 @@ def _ask_question(
     question: Question,
     input_fn: Callable[[str], str],
     output_fn: Callable[[str], None],
-    clock_fn: Callable[[], float] | None = None,
-) -> tuple[bool, float | None]:
+    clock_fn: Callable[[], float],
+) -> tuple[bool, float]:
     output_fn(f"\nQuestion {number}: {question['question']}")
     for label, choice in question["options"].items():
         output_fn(f"{label}) {choice}")
 
-    start_time = clock_fn() if clock_fn is not None else None
+    start_time = clock_fn()
     answer = input_fn("Your answer: ")
-    elapsed_seconds = (
-        clock_fn() - start_time if clock_fn is not None else None
-    )
+    elapsed_seconds = clock_fn() - start_time
 
     normalized_answer = _normalize_answer(answer)
     valid_answer = normalized_answer in {"A", "B", "C", "D"}
@@ -85,35 +84,6 @@ def _ask_question(
         else:
             output_fn(f"Invalid character. {correct_answer_text}")
     return correct, elapsed_seconds
-
-
-def play_quiz(
-    questions: Sequence[Question],
-    input_fn: Callable[[str], str] | None = None,
-    output_fn: Callable[[str], None] | None = None,
-) -> tuple[int, int]:
-    """Run one quiz round and return the correct and total question counts."""
-    if input_fn is None:
-        input_fn = input
-    if output_fn is None:
-        output_fn = print
-
-    output_fn("Welcome to the quiz!")
-    results = []
-
-    for number, question in enumerate(questions, start=1):
-        correct, _ = _ask_question(number, question, input_fn, output_fn)
-        results.append(correct)
-
-    score, total = calculate_score(results)
-    output_fn(f"\nYou scored {score} out of {total}.")
-    earned_score, maximum_score, percentage = calculate_weighted_score(
-        questions, results
-    )
-    output_fn(
-        f"Weighted score: {earned_score} out of {maximum_score} ({percentage}%)."
-    )
-    return score, total
 
 
 def play_round(
@@ -142,10 +112,7 @@ def play_round(
         correct, elapsed_seconds = _ask_question(
             number, question, input_fn, output_fn, clock_fn
         )
-        assert elapsed_seconds is not None
-        results.append(
-            QuestionResult(question, correct, elapsed_seconds)
-        )
+        results.append(QuestionResult(question, correct, elapsed_seconds))
 
     score, total = calculate_score(
         result.is_correct for result in results
@@ -162,14 +129,66 @@ def play_round(
     return results
 
 
+def play_game(
+    questions: Sequence[Question],
+    input_fn: Callable[[str], str] | None = None,
+    output_fn: Callable[[str], None] | None = None,
+    clock_fn: Callable[[], float] | None = None,
+    shuffle_fn: Callable[[list[Question]], None] | None = None,
+) -> list[list[QuestionResult]]:
+    """Run adaptive quiz rounds until the player declines to continue."""
+    if input_fn is None:
+        input_fn = input
+    if output_fn is None:
+        output_fn = print
+
+    question_pool = list(questions)
+    weights = {
+        question["question"]: DIFFICULTY_WEIGHTS[question["difficulty"]]
+        for question in question_pool
+    }
+    all_results = []
+    round_number = 1
+
+    output_fn("Welcome to the quiz!")
+    while True:
+        output_fn(f"Round {round_number}")
+        results = play_round(
+            question_pool,
+            weights,
+            input_fn,
+            output_fn,
+            clock_fn,
+            shuffle_fn,
+        )
+        all_results.append(results)
+
+        replay_answer = input_fn("Play again? (y/n): ")
+        if replay_answer.strip().lower() not in {"y", "yes"}:
+            output_fn("Thanks for playing!")
+            return all_results
+
+        question_pool = round_rules.next_question_pool(question_pool, results)
+        weights = round_rules.next_round_weights(results)
+        round_number += 1
+
+
 def run_quiz_from_file(
     file_path: str | Path,
     input_fn: Callable[[str], str] | None = None,
     output_fn: Callable[[str], None] | None = None,
-) -> tuple[int, int]:
-    """Load questions from a file and run the quiz."""
+    clock_fn: Callable[[], float] | None = None,
+    shuffle_fn: Callable[[list[Question]], None] | None = None,
+) -> list[list[QuestionResult]]:
+    """Load questions from a file and start the game."""
     questions = load_questions(file_path)
-    return play_quiz(questions, input_fn=input_fn, output_fn=output_fn)
+    return play_game(
+        questions,
+        input_fn=input_fn,
+        output_fn=output_fn,
+        clock_fn=clock_fn,
+        shuffle_fn=shuffle_fn,
+    )
 
 
 if __name__ == "__main__":
