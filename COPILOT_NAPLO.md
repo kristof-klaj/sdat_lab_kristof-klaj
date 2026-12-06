@@ -441,3 +441,27 @@ a saját módosításaimat a következő commitba `(saját javítás)` jelölés
 
 **Commit:** 
 "Stage 3 RED (Copilot): play one round with shuffled order, response timing and round weights"
+
+---
+## 19. – 2026-12-06 – Stage 3 / [GREEN] 1., 2., 7. mérföldkő: play_round (keverés, időmérés, kör súlyai), közös kérdéskezelő
+
+**Prompt:**
+>Most jön a GREEN lépés a Stage 3 1., 2. és 7. mérföldkövéhez. Módosítsd a "stage_three/quiz.py"-t úgy, hogy a "stage_three/tests" összes tesztje átmenjen. A tesztfájlokat ne módosítsd.
+>
+>Írd meg a "play_round([kérdések], [súlyok], input_fn, output_fn, clock_fn, shuffle_fn)" függvényt. A kérdések másolatát keverje meg, az átadott listát ne változtassa. Az óra a kérdés és a 4 válasz kiírása után induljon és közvetlenül a válasz beolvasása után álljon meg. Minden kérdés után most is írja ki, hogy helyes volt-e a válasz, és ha nem, mi a helyes, ugyanúgy, mint a "play_quiz". A kör végén írja ki a helyes válaszok számát és a súlyozott pontszámot a kör súlyaival, és adja vissza a "QuestionResult" listát.
+>Ha a clock_fn nincs megadva, a time.monotonic legyen, ha a shuffle_fn nincs megadva, a random.shuffle. Az input_fn és output_fn alapértéke maradjon input és print, mint eddig.
+>A "calculate_weighted_score" kapjon egy opcionális [súlyok] paramétert, súlyok nélkül maradjanak az alap súlyok.
+>A kérdés kiírását és a visszajelzést ne másold le, hanem a "play_quiz" és a "play_round" egy közös segédfüggvényt használjon.
+>A "Question" típust a "quiz.py" a "round_rules.py"-ból importálja, hogy ne legyen két helyen.
+>A "play_round" ne írja ki a "Welcome to the quiz!" sort, az majd a játék elején lesz. A "run_quiz_from_file"-hoz és a "question_loader.py"-hoz még ne nyúlj.
+>Csak annyi kódot írj, amennyi a tesztekhez kell. Futtasd le a teszteket a stage_three mappából "python -m unittest -v" és "python -m pytest -v tests" paranccsal, és mindkettőnek zöldnek kell lennie. Git parancsot ne futtass. A válaszod végén írd le röviden, mit csináltál, és ha van javaslatod, mondd.
+
+**Copilot válasza:**
+>Módosítottam a quiz.py-t: elkészült az időmért, kevert play_round, megosztott kérdésmegjelenítés és visszajelzés, valamint az opcionális súlyozás. A tesztfájlokhoz, a run_quiz_from_file-hoz és a question_loader.py-hoz nem nyúltam.
+>
+>Mindkét kért parancs sikeres: python -m unittest -v (44 teszt), python -m pytest -v tests (44 teszt).
+>
+>Javaslatom nincs.
+
+**Commit:** 
+"Stage 3 GREEN (Copilot): play a shuffled, timed round scored with round weights"

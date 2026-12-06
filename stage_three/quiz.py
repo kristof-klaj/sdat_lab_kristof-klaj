@@ -2,17 +2,11 @@
 
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
-from typing import TypedDict
+import random
+import time
 
 from question_loader import QuestionDataError, load_questions
-from round_rules import DIFFICULTY_WEIGHTS
-
-
-class Question(TypedDict):
-    question: str
-    options: dict[str, str]
-    correct_answer: str
-    difficulty: str
+from round_rules import DIFFICULTY_WEIGHTS, Question, QuestionResult
 
 
 def _normalize_answer(answer: str) -> str:
@@ -31,14 +25,21 @@ def calculate_score(results: Iterable[bool]) -> tuple[int, int]:
 
 
 def calculate_weighted_score(
-    questions: Sequence[dict[str, str]], results: Sequence[bool]
+    questions: Sequence[Question],
+    results: Sequence[bool],
+    weights: dict[str, int] | None = None,
 ) -> tuple[int, int, int]:
     """Return earned points, maximum points, and the rounded percentage."""
+    question_weight = (
+        (lambda question: weights[question["question"]])
+        if weights is not None
+        else (lambda question: DIFFICULTY_WEIGHTS[question["difficulty"]])
+    )
     maximum_score = sum(
-        DIFFICULTY_WEIGHTS[question["difficulty"]] for question in questions
+        question_weight(question) for question in questions
     )
     earned_score = sum(
-        DIFFICULTY_WEIGHTS[question["difficulty"]]
+        question_weight(question)
         for question, correct in zip(questions, results)
         if correct
     )
@@ -48,6 +49,42 @@ def calculate_weighted_score(
         else 0
     )
     return earned_score, maximum_score, percentage
+
+
+def _ask_question(
+    number: int,
+    question: Question,
+    input_fn: Callable[[str], str],
+    output_fn: Callable[[str], None],
+    clock_fn: Callable[[], float] | None = None,
+) -> tuple[bool, float | None]:
+    output_fn(f"\nQuestion {number}: {question['question']}")
+    for label, choice in question["options"].items():
+        output_fn(f"{label}) {choice}")
+
+    start_time = clock_fn() if clock_fn is not None else None
+    answer = input_fn("Your answer: ")
+    elapsed_seconds = (
+        clock_fn() - start_time if clock_fn is not None else None
+    )
+
+    normalized_answer = _normalize_answer(answer)
+    valid_answer = normalized_answer in {"A", "B", "C", "D"}
+    correct = is_correct_answer(answer, question["correct_answer"])
+
+    if correct:
+        output_fn("Correct!")
+    else:
+        correct_label = question["correct_answer"]
+        correct_choice = question["options"][correct_label]
+        correct_answer_text = (
+            f"The correct answer is {correct_label}) {correct_choice}."
+        )
+        if valid_answer:
+            output_fn(f"Not quite. {correct_answer_text}")
+        else:
+            output_fn(f"Invalid character. {correct_answer_text}")
+    return correct, elapsed_seconds
 
 
 def play_quiz(
@@ -65,28 +102,8 @@ def play_quiz(
     results = []
 
     for number, question in enumerate(questions, start=1):
-        output_fn(f"\nQuestion {number}: {question['question']}")
-        for label, choice in question["options"].items():
-            output_fn(f"{label}) {choice}")
-
-        answer = input_fn("Your answer: ")
-        normalized_answer = _normalize_answer(answer)
-        valid_answer = normalized_answer in {"A", "B", "C", "D"}
-        correct = is_correct_answer(answer, question["correct_answer"])
+        correct, _ = _ask_question(number, question, input_fn, output_fn)
         results.append(correct)
-
-        if correct:
-            output_fn("Correct!")
-        else:
-            correct_label = question["correct_answer"]
-            correct_choice = question["options"][correct_label]
-            correct_answer_text = (
-                f"The correct answer is {correct_label}) {correct_choice}."
-            )
-            if valid_answer:
-                output_fn(f"Not quite. {correct_answer_text}")
-            else:
-                output_fn(f"Invalid character. {correct_answer_text}")
 
     score, total = calculate_score(results)
     output_fn(f"\nYou scored {score} out of {total}.")
@@ -97,6 +114,52 @@ def play_quiz(
         f"Weighted score: {earned_score} out of {maximum_score} ({percentage}%)."
     )
     return score, total
+
+
+def play_round(
+    questions: Sequence[Question],
+    weights: dict[str, int],
+    input_fn: Callable[[str], str] | None = None,
+    output_fn: Callable[[str], None] | None = None,
+    clock_fn: Callable[[], float] | None = None,
+    shuffle_fn: Callable[[list[Question]], None] | None = None,
+) -> list[QuestionResult]:
+    """Run a shuffled timed round and return per-question results."""
+    if input_fn is None:
+        input_fn = input
+    if output_fn is None:
+        output_fn = print
+    if clock_fn is None:
+        clock_fn = time.monotonic
+    if shuffle_fn is None:
+        shuffle_fn = random.shuffle
+
+    round_questions = list(questions)
+    shuffle_fn(round_questions)
+
+    results = []
+    for number, question in enumerate(round_questions, start=1):
+        correct, elapsed_seconds = _ask_question(
+            number, question, input_fn, output_fn, clock_fn
+        )
+        assert elapsed_seconds is not None
+        results.append(
+            QuestionResult(question, correct, elapsed_seconds)
+        )
+
+    score, total = calculate_score(
+        result.is_correct for result in results
+    )
+    output_fn(f"\nYou scored {score} out of {total}.")
+    earned_score, maximum_score, percentage = calculate_weighted_score(
+        round_questions,
+        [result.is_correct for result in results],
+        weights,
+    )
+    output_fn(
+        f"Weighted score: {earned_score} out of {maximum_score} ({percentage}%)."
+    )
+    return results
 
 
 def run_quiz_from_file(
