@@ -421,7 +421,7 @@ class TestPlayRoundQuestionOrder(unittest.TestCase):
             results,
             [
                 round_rules.QuestionResult(question, True, elapsed)
-                for question, elapsed in zip(shuffled_questions, (1, 2, 3, 4, 9))
+                for question, elapsed in zip(shuffled_questions, (1, 3, 5, 7, 9))
             ],
         )
 
@@ -447,7 +447,7 @@ class TestPlayRoundResponseTiming(unittest.TestCase):
                 round_rules.QuestionResult(questions[0], True, 0.5),
                 round_rules.QuestionResult(questions[1], False, 3),
                 round_rules.QuestionResult(questions[2], False, 2),
-                round_rules.QuestionResult(questions[3], False, 0.5),
+                round_rules.QuestionResult(questions[3], False, 1.5),
             ],
         )
 
